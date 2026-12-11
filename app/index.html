@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tracked</title>
+<meta name="tracked-edition" content="public">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("r6t-theme")||"dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}
+try{var _a=localStorage.getItem("r6t-accent");if(/^#[0-9a-f]{6}$/i.test(_a||"")){var _n=parseInt(_a.slice(1),16),_s=document.documentElement.style;_s.setProperty("--acc",_a);_s.setProperty("--tab",_a);_s.setProperty("--mint",_a);_s.setProperty("--logo",_a);_s.setProperty("--acc-ink",(.299*(_n>>16)+.587*(_n>>8&255)+.114*(_n&255))>150?"#0b0b0b":"#fff")}}catch(e){}</script>
+<style>
+:root,:root[data-theme="light"]{--bg:#f3f0e8;--panel:#fbf9f3;--ink:#23261f;--mute:#6b6e62;--line:#d9d4c5;--acc:#1f5c54;--acc-ink:#fff;--chip:#e9e4d4;--danger:#9a3324;--tab:#c4622d;--mint:#1f5c54;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme="dark"]{--bg:#0b0b0b;--panel:#151515;--ink:#ededed;--mute:#8c8c8c;--line:#3a3a3a;--acc:#ededed;--acc-ink:#0b0b0b;--chip:#222;--danger:#ff5648;--tab:#ff1a1a;--mint:#ededed}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+::-webkit-scrollbar{width:12px;height:12px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--line);border:3px solid var(--bg);border-radius:6px}
+::-webkit-scrollbar-thumb:hover{background:var(--mute)}
+::-webkit-scrollbar-thumb:active{background:var(--acc)}
+::-webkit-scrollbar-corner{background:var(--bg)}
+:root[data-theme="dark"] ::-webkit-scrollbar-thumb{border-radius:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "DM Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;font-weight:600;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+header{display:flex;align-items:center;gap:40px;padding:14px 28px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{position:relative;width:34px;height:34px;border-radius:50%;background:var(--chip);color:var(--ink);font:700 12px "DM Sans",sans-serif;display:grid;place-items:center;cursor:default;-webkit-user-select:none;user-select:none;padding:0}
+.brand b{font:700 12px "DM Sans",sans-serif;letter-spacing:.14em;text-transform:uppercase;display:block;line-height:1.1}
+.brand small{color:var(--mute);font:400 10.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em}
+.hright{display:flex;align-items:center;gap:14px;margin-left:auto;position:relative}
+.accdot{display:block;width:14px;height:14px;margin:0 auto;border-radius:50%;background:var(--acc);border:1px solid var(--line)}
+#accpop{position:absolute;top:calc(100% + 12px);right:0;z-index:40;background:var(--panel);border:1px solid var(--line);padding:14px;width:216px}
+#accpop .lab{display:block;margin-bottom:10px}
+.swgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.sw{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);padding:0}
+.sw[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--panel) inset}
+.accrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+.accrow input[type=color]{width:44px;height:28px;padding:0;border:1px solid var(--line);background:none}
+.stat{font:500 10.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.icon{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--mint);padding:0}
+main{padding:22px 28px;max-width:1360px;margin:0 auto}
+footer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding:14px 28px;margin-top:40px}
+.lab{font:500 10.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{background:var(--acc);color:var(--acc-ink);border:0;border-radius:6px;padding:8px 14px;font-weight:600}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.btn.del{color:var(--danger)}
+.btn.sm{padding:4px 10px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+input[type=search],input[type=text],input[type=password],select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+.note{white-space:pre-wrap;color:var(--mute);font-size:14px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+.res{display:inline-block;border-radius:4px;padding:1px 8px;font-size:12px;font-weight:600;background:var(--chip)}
+.res.w{background:var(--acc);color:var(--acc-ink)}
+.res.l{color:var(--danger);border:1px solid var(--danger)}
+.hidden{display:none!important}
+.toptabs{display:flex;gap:4px;padding:0 28px;border-bottom:1px solid var(--line)}
+.navtab{background:none;border:0;border-bottom:2px solid transparent;padding:14px 16px;color:var(--mute);font:600 12px "DM Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.navtab[aria-selected=true]{color:var(--ink);border-color:var(--tab)}
+.badge{display:inline-block;margin-left:8px;border-radius:4px;padding:1px 7px;font:600 10px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em;background:var(--chip);color:var(--mute);text-transform:none;vertical-align:middle}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.side,.desk,.card,.form,.btn,input[type=search],input[type=text],input[type=date],input[type=password],select,textarea,.tag,.res,.tb,.thumb,.more,.empty,.code,.kv button,.toast{border-radius:2px}
+
+#pc input[type=password]{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+#pc .wrow{display:flex;align-items:center;gap:10px}
+#pc .wcard{border:1px solid var(--line);background:var(--panel);padding:8px 12px;margin-bottom:8px;border-radius:2px;cursor:pointer}
+#pc .wcard:hover,#pc .wcard:focus{border-color:var(--acc);outline:0}
+#pc .wsp{flex:1 1 auto}
+#pc .wtag{border:0;cursor:pointer;font:600 12px "DM Sans",sans-serif;line-height:20px;padding:0 8px}
+#pc .wtag.l{border:1px solid var(--danger)}
+#pc .wb{width:110px;height:34px;flex:none;padding:0;margin:0;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;font:600 13px/1 "DM Sans",sans-serif;text-align:center;text-decoration:none}
+#pc a.btn{text-decoration:none;display:inline-block}
+#pc a.btn.wb{display:inline-flex;line-height:1}
+#pc,#lb,#sus{display:flex;justify-content:center}
+.tgate{width:min(1120px,100%);padding-top:2vh}#sus .tgate{width:min(900px,100%)}
+.tgate>h2{font:500 26px "DM Sans",sans-serif;letter-spacing:.5em;margin:0 0 24px;padding-left:.5em;text-align:center}
+.tgate>.row:first-of-type{max-width:620px;margin:0 auto}
+.tgate>.note{text-align:center;min-height:1.2em}
+.tgate input[type=search],.tgate select{padding:11px 12px}
+.tgate>h3{letter-spacing:.12em;text-transform:uppercase;font:600 12px "DM Sans",sans-serif;color:var(--mute)}
+#mhov{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:60;padding:16px}
+#mhov.hidden{display:none}
+.mhbox{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:20px 22px;width:min(1000px,96vw);max-height:90vh;overflow:auto;text-align:left}
+.mhtop{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:14px}
+.mhtop h3{font-size:20px;letter-spacing:.02em}
+.mhday{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);padding:12px 0 6px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.mhday:first-child{padding-top:0}.mhavg{display:flex;gap:14px;letter-spacing:.04em;white-space:nowrap}.mhavg b{color:var(--fg,inherit);font-weight:700}
+.mhr{display:grid;grid-template-columns:22px minmax(0,1.6fr) 54px repeat(3,minmax(0,.9fr)) 64px;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:0;border-left:3px solid var(--line);color:inherit;font:inherit;padding:7px 10px;margin:3px 0;border-radius:3px;cursor:pointer}
+.mhr:hover,.mhr:focus-visible{background:rgba(127,127,127,.09);outline:none}
+.mhres{font-size:14px}
+.mhmap,.mhkda{display:flex;flex-direction:column;min-width:0}
+.mhmap b,.mhmap small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mhmap small,.mhkda small{color:var(--mute);font-size:11px}
+.mhsc{font-weight:700;font-variant-numeric:tabular-nums}
+.mhtime{color:var(--mute);font-size:12px;text-align:right;white-space:nowrap}
+.mhbig{font-size:26px;font-weight:700;margin-bottom:8px;font-variant-numeric:tabular-nums}
+.mhteam{margin-top:14px}
+.mhth{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.mhtbl{table-layout:fixed;width:100%;min-width:800px}.mhtbl td,.mhtbl th{white-space:nowrap}.mhtbl th:nth-child(1){width:22%}.mhtbl th:nth-child(2){width:14%}.mhtbl th:nth-child(n+3):nth-child(-n+9){width:5%}.mhtbl th:last-child{width:34%}
+.mhpn{display:flex;align-items:center;gap:6px}.mhpn img,.mhpn svg{flex:none;display:block}.pctbl td .mhpn img{min-height:0}.mhtbl td:first-child,.mhtbl th:first-child{padding-left:8px}
+.engrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px}
+.encard{display:flex;align-items:center;gap:10px;border:1px solid var(--line);padding:8px 0 8px 10px;min-width:0;background:rgba(255,255,255,.03)}
+.enico{flex:none;display:flex}.enmid{flex:1 1 auto;min-width:0}
+.enname{display:flex;align-items:center;gap:6px;font-weight:700;min-width:0}.enname a{color:inherit;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ensub{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.enright{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px;font-size:12px;font-weight:600}.enright .btn{padding:1px 8px;font-size:11px}
+.encount{flex:none;align-self:stretch;display:flex;align-items:center;justify-content:center;min-width:44px;border-left:1px solid var(--line);background:rgba(255,255,255,.04);font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.surow{display:grid;grid-template-columns:minmax(0,2fr) 90px 100px 140px 130px 70px 80px;gap:12px;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line)}
+.surow.suhd{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);padding-top:0}
+.surow .susname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.surow select{padding:5px 8px;width:100%}.surow .btn{justify-self:end}
+.suscard{border:1px solid var(--line);padding:12px 14px;margin-bottom:10px;background:rgba(255,255,255,.03)}
+.sushead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.susname{font-size:17px;font-weight:700;color:inherit;text-decoration:none}
+.sustat{background:none;border:1px solid;border-radius:4px;padding:2px 9px;font:600 11px "DM Sans",sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.susfields{display:flex;gap:8px;align-items:center;margin-bottom:8px}.susfields select{flex:none;width:auto}.susfields input{flex:1 1 auto;min-width:0;width:auto}
+.suscard textarea{width:100%;resize:vertical}
+.mhpn a{color:inherit;font-weight:600}.mhtbl td{vertical-align:middle;height:44px}
+.mhparty{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none}
+.mhbad{font-size:10px;letter-spacing:.06em;text-transform:uppercase;padding:1px 5px;border-radius:3px;border:1px solid}
+.mhbad.b{color:#ff5648;border-color:#ff5648}.mhbad.f{color:#ff9f0a;border-color:#ff9f0a}.mhbad.h{color:var(--mute);border-color:var(--line)}.mhbad.s{color:#bf5af2;border-color:#bf5af2}
+.mhact{text-align:right}.mhact .btn{margin-left:6px}
+.mhpre{white-space:pre-wrap;font:12px/1.5 ui-monospace,Consolas,monospace;background:rgba(127,127,127,.08);border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin:0;max-height:260px;overflow:auto}
+@media (max-width:700px){.mhr{grid-template-columns:22px minmax(0,1fr) 46px 70px 52px}.mhr .mhkda:nth-of-type(n+3),.mhtime{display:none}}
+#pckey{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:50}
+#pckey .row{justify-content:center}
+#pckey input{text-align:center}
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:24px 28px;width:min(420px,90vw);text-align:center}
+.modal h3{margin:0 0 14px;letter-spacing:.14em;text-transform:uppercase;font:600 12px "DM Sans",sans-serif;color:var(--mute)}
+.pceye{position:relative;display:inline-block;margin-left:10px;vertical-align:middle;cursor:help;color:var(--muted,#8fa89a);line-height:0}
+.pceye:hover,.pceye:focus{color:var(--accent,#7fd1a0);outline:0}
+.pceye .pctip{display:none;position:absolute;left:0;top:100%;margin-top:8px;z-index:20;min-width:210px;padding:10px 12px;background:#0f1a15;border:1px solid var(--line);border-radius:6px;font-size:13px;font-weight:400;letter-spacing:0;line-height:1.6;color:inherit;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.pceye:hover .pctip,.pceye:focus .pctip{display:block}
+.pctip div{display:flex;justify-content:space-between;gap:16px;white-space:nowrap}
+.pctip span{opacity:.6}
+.pchead{display:flex;gap:16px;align-items:center;margin:10px 0 0;padding:16px;border:1px solid var(--line);border-bottom:0;background:linear-gradient(120deg,rgba(255,255,255,.04),rgba(255,255,255,0))}
+.pctabs{display:flex;gap:2px;border:1px solid var(--line);border-top:0;padding:0 10px;margin-bottom:16px}
+.pctabs button{background:none;border:0;border-bottom:2px solid transparent;padding:10px 14px;color:var(--mute);font-weight:600}
+.pctabs button[aria-selected=true]{color:var(--ink);border-color:var(--acc)}
+.pctag{display:inline-block;font-size:10px;letter-spacing:.1em;padding:2px 6px;border:1px solid var(--line);color:var(--acc);font-weight:700}
+.pcwrap{display:grid;grid-template-columns:310px minmax(0,1fr);gap:16px;align-items:stretch}
+.pcleft,.pcright{display:flex;flex-direction:column;gap:16px;min-width:0}
+.pcleft>.pcc:last-child,.pcright>.pcc:last-child{flex:1 1 auto}
+.pcacct{display:flex;flex-direction:column}
+.pcacct>.pcb{flex:1 1 auto;display:flex;flex-direction:column}
+.pcacct .acctfoot{margin-top:auto;padding-top:12px}
+.pcc{border:1px solid var(--line);background:rgba(255,255,255,.02);min-width:0}
+.pch{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);font:600 12px "DM Sans",sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.pcb{padding:14px}
+.pcrank{display:flex;gap:12px;align-items:center}
+.pcbar{height:6px;background:#d9534f;position:relative}.pcbar i{position:absolute;left:0;top:0;bottom:0;background:var(--acc)}
+.pcr{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:13px}
+.pcr:first-child{border-top:0}
+.pctog{display:inline-flex;border:1px solid var(--line)}
+.pctog button{background:none;border:0;padding:4px 10px;color:var(--mute);font-size:11px;font-weight:700;letter-spacing:.05em}
+.pctog button[aria-pressed=true]{background:var(--acc);color:var(--bg)}
+.pcpk{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.pcplat{display:inline-flex;align-items:center;gap:8px}.pclink{cursor:pointer}.pclink:hover b{color:var(--tab)}
+.pctint{padding-left:12px!important;padding-right:10px}
+.pcpk.pctint{margin-bottom:4px;border-top:0;padding:8px 10px 8px 14px!important}
+.pcrank.pctint{padding:12px 12px 12px 14px;margin:-2px 0 4px}
+.pct[style*="gradient"]{padding-left:14px}
+.pcpk:first-child{border-top:0;padding-top:0}
+.pctiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pct{padding:10px 12px;border:1px solid var(--line);min-width:0}
+.pcl{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.pcv{font-size:24px;font-weight:700;margin-top:2px;white-space:nowrap}
+.pcs{font-size:11px;color:var(--mute);margin-top:2px}
+.pcmodes{display:flex;border:1px solid var(--line);overflow-x:auto}
+.pcmodes button{flex:1 0 auto;background:none;border:0;padding:10px 14px;color:var(--mute);font-weight:600;white-space:nowrap}
+.pcmodes button[aria-pressed=true]{background:rgba(255,255,255,.07);color:var(--ink);box-shadow:inset 0 -2px 0 var(--acc)}
+.pctbl{width:100%;border-collapse:collapse;font-size:13px}
+.pctbl th{text-align:left;padding:6px 8px;color:var(--mute);font-weight:600;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.pctbl td{padding:8px;border-top:1px solid var(--line);white-space:nowrap}
+@media(max-width:900px){.pcwrap{grid-template-columns:1fr}.pctiles{grid-template-columns:repeat(2,minmax(0,1fr))}header{gap:16px;padding:12px 16px}main{padding:16px}footer{padding:14px 16px}}
+
+/* brutalist skin */
+:root[data-theme="dark"] *{border-radius:0!important}
+:root[data-theme="dark"] h1,:root[data-theme="dark"] h2,:root[data-theme="dark"] h3{font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:600}
+:root[data-theme="dark"] .pcc,:root[data-theme="dark"] .pchead{border-color:#4a4a4a}
+:root[data-theme="dark"] .btn{border:1px solid var(--ink)}
+:root[data-theme="dark"] .btn.ghost{border-color:#4a4a4a}
+:root[data-theme="dark"] .btn.ghost:hover{border-color:var(--ink)}
+:root[data-theme="dark"] .pctip{background:#0b0b0b}
+:root[data-theme="dark"] .logo{background:none;color:var(--ink)}
+
+/* compact layout */
+body{zoom:.92}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo" id="logo" title=""><svg viewBox="0 0 34 34" width="34" height="34" aria-hidden="true"><path d="M18.0 17.0 L18.1 17.2 L18.1 17.4 L18.1 17.6 L18.0 17.8 L17.9 18.1 L17.8 18.3 L17.6 18.5 L17.4 18.6 L17.1 18.7 L16.8 18.8 L16.5 18.8 L16.1 18.8 L15.8 18.7 L15.5 18.5 L15.2 18.3 L14.9 18.0 L14.7 17.7 L14.5 17.3 L14.4 16.9 L14.4 16.4 L14.4 16.0 L14.6 15.5 L14.8 15.1 L15.1 14.7 L15.5 14.3 L15.9 14.0 L16.4 13.8 L16.9 13.7 L17.5 13.6 L18.1 13.7 L18.7 13.8 L19.2 14.1 L19.7 14.4 L20.2 14.9 L20.6 15.4 L20.9 16.0 L21.1 16.7 L21.2 17.3 L21.1 18.1 L21.0 18.8 L20.7 19.4 L20.3 20.1 L19.8 20.7 L19.2 21.1 L18.5 21.5 L17.7 21.8 L16.9 21.9 L16.1 21.9 L15.2 21.8 L14.4 21.5 L13.7 21.0 L13.0 20.5 L12.4 19.8 L11.9 19.0 L11.5 18.2 L11.3 17.2 L11.3 16.3 L11.4 15.3 L11.7 14.4 L12.1 13.5 L12.7 12.7 L13.5 11.9 L14.3 11.3 L15.3 10.9 L16.3 10.6 L17.4 10.5 L18.5 10.6 L19.6 10.9 L20.6 11.3 L21.6 11.9 L22.4 12.7 L23.1 13.6 L23.7 14.7 L24.1 15.8 L24.2 17.0 L24.2 18.2 L24.0 19.4 L23.6 20.6 L22.9 21.7 L22.1 22.7 L21.2 23.5 L20.0 24.2 L18.8 24.7 L17.5 25.0 L16.2 25.0 L14.8 24.9 L13.5 24.5 L12.2 23.8 L11.1 23.0 L10.1 22.0 L9.3 20.8 L8.7 19.5 L8.3 18.1 L8.2 16.6 L8.3 15.1 L8.6 13.7 L9.2 12.3 L10.1 11.0 L11.1 9.9 L12.3 8.9 L13.7 8.2 L15.2 7.7 L16.8 7.4 L18.4 7.4 L20.0 7.7 L21.6 8.3 L23.0 9.1 L24.3 10.2 L25.4 11.4 L26.3 12.9 L26.9 14.5 L27.3 16.1 L27.4 17.9 L27.2 19.6 L26.7 21.3 L25.9 22.9 L24.8 24.4 L23.5 25.6 L22.1 26.7 L20.4 27.5" fill="none" stroke="var(--logo,#ff1a1a)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><b>Tracked</b><small>player lookup &amp; favorites</small></div></div>
+  <div class="hright"><button class="icon" id="accbtn" aria-label="Change accent colour" aria-haspopup="true" aria-expanded="false" title="Accent colour"><span class="accdot"></span></button><button class="icon" id="theme" aria-label="Switch between dark and light theme"></button><span class="stat">Saved on this PC</span>
+  <div id="accpop" class="hidden" role="dialog" aria-label="Accent colour"><span class="lab">Accent colour</span><div class="swgrid" id="accgrid"></div><div class="accrow"><span class="lab">Custom</span><input type="color" id="acccustom" aria-label="Pick a custom accent colour" value="#3b82f6"></div></div></div>
+</header>
+<nav class="toptabs" role="tablist" aria-label="Sections">
+  <button class="navtab" id="navtracker" data-nav="tracker" role="tab" aria-selected="true">Tracker</button>
+  <button class="navtab" id="navsus" data-nav="suspects" role="tab" aria-selected="false">Suspects</button>
+  <button class="navtab" id="navlb" data-nav="leaderboards" role="tab" aria-selected="false">Leaderboards</button>
+</nav>
+<main>
+  <section id="pc">
+    <div class="tgate">
+      <h2>TRACKED</h2>
+      <div class="row"><select id="pcplat" aria-label="Platform" style="width:auto"><option value="uplay">PC</option><option value="psn">PlayStation</option><option value="xbl">Xbox</option></select><input type="search" id="pcname" placeholder="Search a player name" aria-label="Player name" style="flex:1 1 260px;width:auto"><button class="btn" id="pcgo">Search</button></div>
+      <p class="note" id="pcmsg"></p>
+      <div id="pcres"></div>
+      <h3 style="margin:28px 0 12px;text-align:center;letter-spacing:.3em">Favorites</h3>
+      <div id="pcwatch"></div>
+    </div>
+  </section>
+  <section id="sus" class="hidden">
+    <div class="tgate">
+      <h2>SUSPECTS</h2>
+      <p class="note" style="text-align:center;margin:0 0 16px">Players you think are cheating, kept on this PC only.</p>
+      <div id="suslist"></div>
+    </div>
+  </section>
+  <section id="lb" class="hidden">
+    <div class="tgate">
+      <h2>LEADERBOARDS</h2>
+      <div id="lbbody"></div>
+    </div>
+  </section>
+</main>
+<div id="mhov" class="hidden"><div class="mhbox" id="mhbox" role="dialog" aria-modal="true"></div></div>
+<div id="pckey" class="hidden">
+  <div class="modal">
+    <h3>Stats.CC API key</h3>
+    <p class="note" id="pcks"></p>
+    <div class="row" id="pckform"><input type="password" id="pckin" placeholder="API key" autocomplete="off" style="flex:1 1 260px;width:auto"><button class="btn ghost" id="pcksave">Save key</button></div>
+    <div class="row hidden" id="pcksaved"><button class="btn ghost sm" id="pckusage">Check calls left</button><button class="btn ghost sm" id="pckclear">Remove saved key</button> <button class="btn ghost sm" id="pckdebug" title="Saves the last search's Stats.CC reply to your Desktop as tracked-debug.json (no key inside)">Save debug file</button> </div>
+    <div class="row" style="justify-content:center;margin-top:18px"><button class="btn ghost sm" id="pckeyclose">Close</button></div>
+  </div>
+</div>
+<footer><span><span class="note" style="font-size:12px">Player data from <a href="https://stats.cc" target="_blank" rel="noopener" style="color:inherit">Stats.CC</a> · Built by <a href="https://x.com/JigsawR6" target="_blank" rel="noopener" style="color:inherit">Jigsaw</a></span>
+</span><span class="row"><button class="btn ghost sm hidden" id="fkey">API key</button><button class="btn ghost sm hidden" id="fupd" title="Updates work in the desktop app">Update ↗</button></span></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+"use strict";
+var KEY="r6tracker-state-v1";
+var seed={watch:[],suspects:[]};
+function load(){try{var r=localStorage.getItem(KEY);if(r){var d=JSON.parse(r);if(d&&Array.isArray(d.watch)){if(!Array.isArray(d.suspects))d.suspects=[];
+  if(!d.susMigrated){d.susMigrated=1;var mv=d.watch.filter(function(w){return w&&w.tag==="Suspicious"});if(mv.length){try{localStorage.setItem(KEY+"-backup",r)}catch(e){}
+   mv.forEach(function(w){d.suspects.push({id:"s"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:w.name,platform:w.platform,status:"Suspected",reason:"",evidence:"",note:w.note||"",added:w.added||Date.now(),profileId:"",ubiId:""})});
+   d.watch=d.watch.filter(function(w){return !(w&&w.tag==="Suspicious")});try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}}
+  return d}}}catch(e){}return JSON.parse(JSON.stringify(seed))}
+var state=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){toast("Couldn’t save in this browser")}}
+var $=function(i){return document.getElementById(i)};
+function uid(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove("on")},1600)}
+function vtwo(b,label,fn){if(b.dataset.ok){delete b.dataset.ok;fn()}else{b.dataset.ok=1;var o=b.textContent;b.textContent=label;setTimeout(function(){if(b.isConnected&&b.dataset.ok){delete b.dataset.ok;b.textContent=o}},4000)}}
+function updErr(e){return String(e&&e.message||e).replace(/^[A-Z]+: /,"")}
+
+var PCL=null;
+function pcFmt(n){return typeof n==="number"?n.toLocaleString():"-"}
+function pcRatio(a,b){return(typeof a==="number"&&typeof b==="number"&&b>0)?(a/b).toFixed(2):"-"}
+function pcLinks(w){
+ return '<button class="btn ghost sm wb" data-statscc="'+esc(w.id)+'">Stats.CC ↗</button>'}
+function pcStatsLink(btn,w){
+ if(!w)return;
+ if(!window.jtApp||!window.jtApp.tracker||!window.jtApp.tracker.statsLink){toast("Stats.CC links work in the desktop app");return}
+ if(btn.dataset.busy)return;btn.dataset.busy="1";var o=btn.textContent;btn.textContent="Opening…";
+ window.jtApp.tracker.statsLink(w.name,w.platform).then(function(r){
+  delete btn.dataset.busy;btn.textContent=o;
+  if(r&&r.url)window.open(r.url,"_blank");else toast("No Stats.CC profile found for that name")
+ },function(e){delete btn.dataset.busy;btn.textContent=o;toast(updErr(e))})}
+function pcWatch(){
+ var el=$("pcwatch"),P={uplay:"PC",psn:"PS",xbl:"Xbox"},T=["Watch","Suspicious","Clean"];
+ var addrow='<div class="wrow" style="margin-top:10px"><input type="text" id="pcwn" placeholder="Add a name by hand" style="flex:1 1 auto;width:auto;min-width:0"><button class="btn ghost sm wb" id="pcwa">Add</button></div>';
+ var isMine=function(w){return typeof ME!=="undefined"&&ME&&ME.name&&ME.plat===w.platform&&String(w.name).toLowerCase()===String(ME.name).toLowerCase()};
+ el.innerHTML=(state.watch.length?state.watch.map(function(w,i){return {w:w,i:i}}).sort(function(a,b){return (isMine(b.w)?1:0)-(isMine(a.w)?1:0)||a.i-b.i}).map(function(o){var w=o.w;
+  var id=esc(w.id),cls=w.tag==="Clean"?"w":w.tag==="Suspicious"?"l":"";
+  return '<div class="wrow wcard" data-w="'+id+'" tabindex="0" title="Click to look up"><b>'+esc(w.name)+'</b><span style="color:var(--mute)">'+(P[w.platform]||"")+'</span><span class="wsp"></span>'+pcLinks(w)+'<button class="btn ghost sm del wb" data-rm="'+id+'">Remove</button></div>'}).join(""):'<div class="empty">No favorites yet. Search a player and press Add to favorites, or use the box below.</div>')+addrow;
+ var get=function(id){return state.watch.filter(function(y){return y.id===id})[0]};
+ var go=function(w){if(w){$("pcname").value=w.name;$("pcplat").value=w.platform;pcSearch();window.scrollTo(0,0)}};
+ $("pcwa").onclick=pcManual;$("pcwn").onkeydown=function(e){if(e.key==="Enter")pcManual()};
+ el.querySelectorAll(".wcard").forEach(function(x){x.onclick=function(e){if(e.target.closest("button,a"))return;go(get(x.dataset.w))};x.onkeydown=function(e){if(e.key==="Enter"&&e.target===x)go(get(x.dataset.w))}});
+  el.querySelectorAll("[data-tag]").forEach(function(x){x.onclick=function(){var w=get(x.dataset.tag);if(w){w.tag=T[(T.indexOf(w.tag)+1)%3];save();pcWatch()}}});
+ el.querySelectorAll("[data-statscc]").forEach(function(x){x.onclick=function(e){e.stopPropagation();pcStatsLink(x,get(x.dataset.statscc))}});
+ el.querySelectorAll("[data-rm]").forEach(function(x){x.onclick=function(){vtwo(x,"Confirm remove",function(){state.watch=state.watch.filter(function(y){return y.id!==x.dataset.rm});save();pcWatch()})}})}
+function pcAdd(name,plat){
+ if(state.watch.some(function(w){return w.name.toLowerCase()===name.toLowerCase()&&w.platform===plat})){toast("Already in your favorites");return}
+ state.watch.push({id:uid("w"),name:name,platform:plat,tag:"Watch",note:"",added:Date.now()});save();pcWatch();toast("Added to favorites")}
+function pcManual(){var n=$("pcwn").value.trim();if(!n)return;pcAdd(n,$("pcplat").value);}
+function pcKeyUi(){
+ if(!window.jtApp||!window.jtApp.tracker){return Promise.resolve()}
+ return window.jtApp.tracker.status().then(function(r){
+  PCL=r;$("pcksaved").classList.toggle("hidden",!r.saved);$("pckform").classList.toggle("hidden",r.saved);
+  $("pcks").textContent=r.saved?"API key saved (encrypted by Windows, never included in backups).":(r.secure?"To look players up, paste your "+KEYNAME+" API key. It stays on this PC only.":"Windows secure storage isn’t available, so a key can’t be saved safely.")},function(){})}
+var OSK=false;function osUi(){return Promise.resolve()}
+function pcKeyOpen(){pcKeyUi();osUi();$("pckey").classList.remove("hidden")}
+function pcKeyClose(){$("pckey").classList.add("hidden")}
+var KEYNAME="Stats.CC";
+function pcUsage(u){return u&&u.limit!=null?(u.plan?String(u.plan)+" plan: ":"")+pcFmt(u.used)+" of "+pcFmt(u.limit)+" calls used "+(u.period||"this month"):""}
+function pcInit(){pcKeyUi();pcWatch();if(!window.jtApp)$("pcmsg").textContent="Player lookup works in the desktop app. Favorites and Suspects work anywhere."}
+var PCR=null,PCB=0,PCRB=0,PCTAB="overview";
+function pcPct(w,l){var t=(w||0)+(l||0);return t>0?(100*w/t).toFixed(1)+"%":"-"}
+function pcHours(ms){return typeof ms==="number"&&ms>0?Math.round(ms/3600000)+"h":"-"}
+function pcAgo(t){if(!t)return "";var m=Math.max(0,Math.round((Date.now()-Date.parse(t))/60000));return m<1?"just now":m<60?m+" min ago":m<1440?Math.round(m/60)+" h ago":Math.round(m/1440)+" d ago"}
+var PCCOL={copper:"168,88,52",bronze:"176,112,60",silver:"150,160,170",gold:"200,160,50",platinum:"52,170,168",emerald:"50,168,110",diamond:"140,100,215",champion:"210,60,100"};
+function pcCol(n){var m=/^([A-Za-z]+)/.exec(n||"");return m&&PCCOL[m[1].toLowerCase()]||"120,120,120"}
+function pcTint(n,a){var c=pcCol(n);return "background:linear-gradient(90deg,rgba("+c+","+(a||.3)+"),rgba("+c+",.05) 65%,rgba("+c+",0));box-shadow:inset 3px 0 0 rgb("+c+")"}
+function pcPlat(k){
+ var c={uplay:"var(--tab)",psn:"#2f7bff",xbl:"#3fbf4f"}[k]||"var(--mute)";
+ var g=k==="uplay"?'<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16v4"/>':'<path d="M7 7h10a4 4 0 0 1 4 4l1 5a2.5 2.5 0 0 1-4.4 1.6L16 15H8l-1.6 2.6A2.5 2.5 0 0 1 2 16l1-5a4 4 0 0 1 4-4z"/><path d="M8 9.5v3M6.5 11h3"/><circle cx="16" cy="10.5" r=".6" fill="currentColor"/>';
+ return '<svg class="pcpi" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="'+c+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+g+'</svg>'}
+function pcIcon(n,px,pos,slug,pslug){
+ var m=/^([A-Za-z]+) ([1-5])$/.exec(n||""),t=m?m[1].toLowerCase():String(n||"").toLowerCase(),ROM={1:"i",2:"ii",3:"iii",4:"iv",5:"v"},SC="https://static.stats.cc/siege/ranks/",list=[],ok=/^(copper|bronze|silver|gold|platinum|emerald|diamond|champion)$/;
+ var hasPos=Number.isInteger(pos)&&pos>=1&&pos<=9999,SL=/^[a-z0-9-]{1,60}$/;
+ if(typeof slug==="string"&&SL.test(slug)){if(hasPos&&SL.test(pslug||""))list.push(SC+pslug+"-"+pos+"-small.webp");list.push(SC+slug+"-small.webp")}
+ else{
+ if(!ok.test(t))return "";
+ if(t==="champion"){
+  if(m&&m[2]==="1"){if(hasPos)list.push(SC+"v7-champion-position-"+pos+"-small.webp");list.push(SC+"v7-champion-i-small.webp")}
+  else if(m)list.push(SC+"v7-champion-"+ROM[m[2]]+"-small.webp");
+  else{if(hasPos)list.push(SC+"champion-position-"+pos+"-small.webp");else return ""}}
+ else if(m)list.push(SC+"v7-"+t+"-"+ROM[m[2]]+"-small.webp");
+ else return ""}
+ var first=list.shift();
+ return '<img src="'+first+'"'+(list.length?' data-alt="'+list.join("|")+'"':"")+' alt="" width="'+px+'" height="'+px+'" style="vertical-align:middle;flex:none" referrerpolicy="no-referrer" onerror="var a=(this.dataset.alt||\'\').split(\'|\'),n=a.shift();if(n){this.dataset.alt=a.join(\'|\');this.src=n}else this.style.display=\'none\'">'}
+function pcTile(l,v,sub){return '<div class="pct"><div class="pcl">'+esc(l)+'</div><div class="pcv">'+esc(String(v))+'</div>'+(sub?'<div class="pcs">'+esc(sub)+'</div>':"")+'</div>'}
+function pcCard(title,right,inner){return '<div class="pcc"><div class="pch"><span>'+esc(title)+'</span><span>'+(right||"")+'</span></div><div class="pcb">'+inner+'</div></div>'}
+function pcRow(l,v,c){return '<div class="pcr"><span>'+esc(l)+'</span><b'+(c?' style="color:'+c+'"':"")+'>'+v+'</b></div>'}
+function pcGraph(h,hh){
+ if(!h||h.length<2)return '<div class="note">Not enough ranked matches yet for a graph.</div>';
+ var W=720,H=hh||230,pl=44,pr=14,pt=16,pb=28,vs=h.map(function(x){return x.rp}),mn=Math.min.apply(null,vs),mx=Math.max.apply(null,vs);
+ var span=Math.max(mx-mn,20),lo=Math.floor((mn-span*.15)/10)*10,hi=Math.ceil((mx+span*.15)/10)*10;
+ var X=function(i){return pl+(W-pl-pr)*i/(h.length-1)},Y=function(v){return H-pb-(H-pt-pb)*(v-lo)/(hi-lo)};
+ var pts=h.map(function(x,i){return X(i).toFixed(1)+","+Y(x.rp).toFixed(1)});
+ var area='M'+pts[0]+' L'+pts.join(" L")+' L'+X(h.length-1).toFixed(1)+','+(H-pb)+' L'+X(0).toFixed(1)+','+(H-pb)+' Z';
+ var grid=[0,1,2].map(function(k){var v=lo+(hi-lo)*k/2;return '<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(v).toFixed(1)+'" y2="'+Y(v).toFixed(1)+'" stroke="var(--line)" stroke-dasharray="3 4"/><text x="'+(pl-6)+'" y="'+(Y(v)+4).toFixed(1)+'" text-anchor="end" fill="var(--mute)" font-size="11">'+Math.round(v).toLocaleString()+'</text>'}).join("");
+ var best=0,worst=0,bi=-1,wi=-1;
+ for(var i=1;i<h.length;i++){var d=h[i].rp-h[i-1].rp;if(d>best){best=d;bi=i}if(d<worst){worst=d;wi=i}}
+ var ann=(bi>0?'<text x="'+X(bi).toFixed(1)+'" y="'+(Y(h[bi].rp)-9).toFixed(1)+'" text-anchor="middle" fill="var(--acc)" font-size="11" font-weight="600">+'+best+'</text>':"")+(wi>0?'<text x="'+X(wi).toFixed(1)+'" y="'+(Y(h[wi].rp)+17).toFixed(1)+'" text-anchor="middle" fill="#ff5648" font-size="11" font-weight="600">'+worst+'</text>':"");
+ var dots=h.map(function(x,i){return '<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(x.rp).toFixed(1)+'" r="3.2" fill="var(--acc)"><title>'+esc(new Date(x.t).toLocaleString())+": "+x.rp+" RP"+(x.rank?" ("+esc(x.rank)+")":"")+'</title></circle>'}).join("");
+ var dl=function(i){return new Date(h[i].t).toLocaleDateString(undefined,{day:"numeric",month:"short"})};
+ var xl='<text x="'+X(0)+'" y="'+(H-8)+'" fill="var(--mute)" font-size="11">'+dl(0)+'</text><text x="'+X(Math.floor((h.length-1)/2))+'" y="'+(H-8)+'" text-anchor="middle" fill="var(--mute)" font-size="11">'+dl(Math.floor((h.length-1)/2))+'</text><text x="'+X(h.length-1)+'" y="'+(H-8)+'" text-anchor="end" fill="var(--mute)" font-size="11">'+dl(h.length-1)+'</text>';
+ return '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;display:block" role="img" aria-label="Rank points over recent matches">'+grid+'<path d="'+area+'" fill="var(--acc)" opacity=".12"/><polyline points="'+pts.join(" ")+'" fill="none" stroke="var(--acc)" stroke-width="2"/>'+dots+ann+xl+'</svg>'}
+function pcRanked(r){
+ var fx=r.boards.filter(function(x){return x.id==="ranked"})[0],sx=r.boards.filter(function(x){return x.id==="ranked_solo"})[0];
+ if(!fx&&!sx)return pcCard("Ranked","",'<div class="note">No ranked stats for this player.</div>');
+ var tog='<span class="pctog"><button data-rb="1" aria-pressed="'+(PCRB===1)+'">Solo / Duo</button><button data-rb="0" aria-pressed="'+(PCRB===0)+'">Flex</button></span>';
+ var b=PCRB===1?sx:fx;
+ if(!b)return pcCard("Ranked",tog,'<div class="note">No '+(PCRB===1?"Solo / Duo":"Flex")+' stats came back for this player.</div>');
+ var played=(b.wins||0)+(b.losses||0)>0,wp=played?100*b.wins/(b.wins+b.losses):0;
+ var inner='<div class="pcrank pctint" style="'+pcTint(b.rank,.38)+'">'+pcIcon(b.rank,64,b.rankPos)+'<div style="flex:1"><div style="font-size:19px;font-weight:700">'+esc(b.rank)+'</div><div style="font-size:24px;font-weight:700">'+(b.rp!=null?pcFmt(b.rp):"-")+' <span class="note" style="font-size:12px">RP</span></div></div><div style="text-align:right"><div class="note" style="font-size:11px">K/D</div><div style="font-size:22px;font-weight:700">'+pcRatio(b.kills,b.deaths)+'</div></div></div>'
+  +(played?'<div class="row" style="justify-content:space-between;margin:12px 0 4px"><span class="note" style="font-size:11px">WIN RATE</span><b>'+wp.toFixed(0)+'%</b></div><div class="pcbar"><i style="width:'+wp.toFixed(1)+'%"></i></div>':"")
+  +'<div style="margin-top:10px">'+pcRow("Wins",pcFmt(b.wins),"var(--acc)")+pcRow("Losses",pcFmt(b.losses),"#ff5648")+pcRow("Matches",b.matches!=null?pcFmt(b.matches):pcFmt((b.wins||0)+(b.losses||0)))+pcRow("Kills / deaths",pcFmt(b.kills)+" / "+pcFmt(b.deaths))+pcRow("Season peak",pcFmt(b.maxRp)+" RP")+'</div>';
+ return pcCard("Ranked",tog,inner)}
+function pcPeakRows(rows,n){return rows.slice(0,n).map(function(x){return '<div class="pcpk pctint" style="'+pcTint(x.maxRank)+'">'+pcIcon(x.maxRank,30,x.maxPos,x.maxSlug,x.maxPS)+'<div style="flex:1 1 auto;min-width:0"><div title="'+esc((x.name||("Season "+x.season))+" "+(x.short||""))+'" style="font-weight:600;font-size:12px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(x.name||("Season "+x.season))+' <span class="note" style="font-size:11px">'+esc(x.short)+'</span></div><div style="font-size:17px;font-weight:700">'+pcFmt(x.maxRp)+' <span class="note" style="font-size:11px">RP</span></div></div><div class="note" style="text-align:right;font-size:12px">K/D <b style="color:var(--ink)">'+(x.kd!=null?x.kd.toFixed(2):"-")+'</b><br>'+(x.winPct!=null?x.winPct.toFixed(0)+"% wins":pcFmt(x.matches)+" matches")+'</div></div>'}).join("")}
+function pcPeaksSorted(r){return r.seasons.filter(function(x){return x.matches>0&&x.maxRp>0&&x.season!==r.currentSeason}).slice().sort(function(a,b){return b.season-a.season})}
+function pcPeaksCard(r){
+ var rows=pcPeaksSorted(r);if(!rows.length)return "";
+ return pcCard("Seasons","",pcPeakRows(rows,5)+(rows.length>5?'<button class="btn ghost sm" id="pcseasons" style="margin-top:8px;width:100%">Show all seasons</button>':""))}
+function pcCurrent(r){return r.seasons.filter(function(x){return x.season===r.currentSeason})[0]||r.seasons[0]||{}}
+function pcEye(r){var n=r.names||[];var rows=n.length?n.map(function(x){var d=x.at?new Date(x.at):null;var ds=d&&!isNaN(d)?d.toLocaleDateString():"";return '<div><b>'+esc(x.name)+'</b><span>'+esc(ds)+'</span></div>'}).join(""):'<div><span>No previous names recorded</span></div>';return '<span class="pceye" tabindex="0" aria-label="Previous names"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><span class="pctip"><div style="opacity:.6;margin-bottom:4px;font-size:11px;letter-spacing:.08em">PREVIOUS NAMES</div>'+rows+'</span></span>'}
+function pcOverview(r){
+ var b=r.boards[PCB]||r.boards[0],rk=r.boards.filter(function(x){return x.id==="ranked"})[0]||b,cs=pcCurrent(r);
+ var played=b&&((b.wins||0)+(b.losses||0)>0);
+ var tiles='<div class="pctiles">'+pcTile("K/D",rk?pcRatio(rk.kills,rk.deaths):"-","Kills per death")+pcTile("Win rate",rk&&(rk.wins||rk.losses)?Math.round(100*rk.wins/(rk.wins+rk.losses))+"%":"-","This season (ranked)")+pcTile("Matches",rk&&rk.matches!=null?pcFmt(rk.matches):"-","Played this season")+pcTile("Time played",pcHours(cs.timeMs),"Ranked, this season")+'</div>';
+ var modes='<div class="pcmodes">'+r.boards.map(function(x,i){return '<button data-b="'+i+'" aria-pressed="'+(i===PCB)+'">'+esc(x.label)+'</button>'}).join("")+'</div>';
+ var wp=played?100*b.wins/(b.wins+b.losses):0;
+ var mode=b?pcCard(b.label,b.season?'Season '+esc(String(b.season)):"",'<div class="pctiles">'+pcTile("Kills",pcFmt(b.kills))+pcTile("Deaths",pcFmt(b.deaths))+pcTile("K/D",pcRatio(b.kills,b.deaths))+pcTile("Win rate",played?wp.toFixed(1)+"%":"-")+'</div>'+(played?'<div class="pcbar" style="margin-top:12px"><i style="width:'+wp.toFixed(1)+'%"></i></div>':"")+'<div class="pctiles" style="grid-template-columns:repeat(3,1fr);margin-top:10px">'+pcTile("Wins",pcFmt(b.wins))+pcTile("Losses",pcFmt(b.losses))+pcTile("Matches",b.matches!=null?pcFmt(b.matches):pcFmt((b.wins||0)+(b.losses||0)))+'</div>'+(b.hsPct!=null||b.firstBloods!=null?'<div class="note" style="margin-top:10px">'+(typeof b.hsPct==="number"?"Headshot "+b.hsPct.toFixed(1)+"%":"")+(b.firstBloods!=null?" · "+b.firstBloods+" first bloods":"")+(b.clutches!=null?" · "+b.clutches+" clutches":"")+(b.aces?" · "+b.aces+(b.aces===1?" ace":" aces"):"")+'</div>':"")):"";
+ var rank=rk?'<div class="pctiles" style="grid-template-columns:1fr 1fr">'+'<div class="pct" style="display:flex;gap:10px;align-items:center;'+pcTint(rk.rank)+'">'+pcIcon(rk.rank,44,rk.rankPos)+'<div><div class="pcl">Current</div><div class="pcv">'+esc(rk.rank)+'</div><div class="pcs">'+pcFmt(rk.rp)+' RP</div></div></div><div class="pct" style="display:flex;gap:10px;align-items:center;'+pcTint(rk.maxRank)+'">'+pcIcon(rk.maxRank,44,rk.maxRankPos)+'<div><div class="pcl">Peak</div><div class="pcv">'+esc(rk.maxRank)+'</div><div class="pcs">'+pcFmt(rk.maxRp)+' RP</div></div></div></div>':"";
+ var LP={uplay:"PC",psn:"PlayStation",xbl:"Xbox"},lk=(r.linked&&r.linked.length)?r.linked:[{platform:r.platform,name:r.name}];
+ var plat='<div class="pcr"><span class="note">PLATFORM</span><span class="note">NAME</span></div>'+["uplay","xbl","psn"].map(function(k){var p=lk.filter(function(x){return x.platform===k})[0];
+  if(!p)return '<div class="pcr"><span class="pcplat" style="opacity:.55">'+pcPlat(k)+LP[k]+'</span><b class="note" style="opacity:.7">N/A</b></div>';
+  var cur=p.platform===r.platform;return '<div class="pcr'+(cur?"":" pclink")+'"'+(cur?"":' data-lp="'+esc(p.platform)+'" data-ln="'+esc(p.name)+'" title="Click to look up"')+'><span class="pcplat">'+pcPlat(p.platform)+LP[k]+(cur?' <span class="pctag">CURRENT</span>':"")+'</span><b>'+esc(p.name.toUpperCase())+'</b></div>'}).join("");
+ return '<div class="pcwrap"><div class="pcleft">'+pcRanked(r)+pcPeaksCard(r)+pcCard("Platforms","",plat+pcProLinked(r)).replace('class="pcc"','class="pcc pcacct"')+'</div><div class="pcright">'+pcCard("Season overview",'<span class="note">Ranked &amp; career</span>',tiles)+pcCard("Ranked sessions",'<span class="note">last '+r.history.length+' changes</span>',pcGraph(r.history,160))+pcMatchesCard(r)+pcProAcct()+'</div></div>'}
+function pcSeasons(r){
+ var rows=r.seasons.filter(function(x){return x.matches>0}).slice().sort(function(a,b){return b.season-a.season});
+ if(!rows.length)return '<p class="note">No season history.</p>';
+ return pcCard("Ranked seasons",'<span class="note">'+rows.length+' seasons played</span>','<div style="overflow-x:auto"><table class="pctbl"><tr><th>Season</th><th>Rank</th><th>Peak</th><th>K/D</th><th>Win %</th><th>Matches</th></tr>'+rows.map(function(x){return '<tr style="background:linear-gradient(90deg,rgba('+pcCol(x.maxRank)+',.22),rgba('+pcCol(x.maxRank)+',0) 70%)"><td style="box-shadow:inset 3px 0 0 rgb('+pcCol(x.maxRank)+')"><b>'+esc(x.name||("Season "+x.season))+'</b> <span class="note">'+esc(x.short)+'</span></td><td>'+pcIcon(x.rank,22,x.rankPos,x.rankSlug,x.rankPS)+' '+esc(x.rank)+'</td><td>'+pcIcon(x.maxRank,22,x.maxPos)+' '+esc(x.maxRank)+' · '+pcFmt(x.maxRp)+'</td><td>'+(x.kd!=null?x.kd.toFixed(2):"-")+'</td><td>'+(x.winPct!=null?x.winPct.toFixed(0)+"%":"-")+'</td><td>'+pcFmt(x.matches)+'</td></tr>'}).join("")+'</table></div>')}
+function pcDraw(){
+ if(PCR)susSync(PCR);
+ var r=PCR;if(!r)return;
+ PCME=isMe(r);
+ var tabs=[["overview","Overview"],["seasons","Seasons"]];if(mhOn(r))tabs.push(["encounters","Encounters"]);
+ var head='<div class="pchead">'+(r.avatar?'<img src="'+esc(r.avatar)+'" alt="" width="72" height="72" style="border-radius:6px;object-fit:cover;flex:none" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">':"")+'<div style="flex:1 1 auto;min-width:0"><div style="font-size:26px;font-weight:700;letter-spacing:.02em">'+esc(r.name)+pcEye(r)+pcCopyBtn(r)+'</div><div class="note" style="margin-top:4px"><span class="pctag">'+({uplay:"PC",psn:"PS",xbl:"XBOX"}[r.platform]||"")+'</span> Level '+(r.level==null?"-":esc(String(r.level)))+(r.fetchedAt?" · Updated "+esc(pcAgo(r.fetchedAt))+' · <a href="#" id="pcrefresh" title="Fetches fresh data and uses Stats.CC requests" style="color:inherit">Refresh</a>':"")+(r.banned?(r.banned.isBanned?" · <b style=\'color:#e5736a\'>BANNED</b>":" · not banned"+(r.banned.alerts?" · "+r.banned.alerts+" ban alert(s)":"")):"")+'</div>'+pcProStat(r)+'</div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">'+pcMeBtn(r)+'<button class="btn ghost sm" id="pcadd">Add to favorites</button>'+susBtn(r)+'</div></div><div class="pctabs">'+tabs.map(function(t){return '<button data-tab="'+t[0]+'" aria-selected="'+(PCTAB===t[0])+'">'+t[1]+'</button>'}).join("")+'</div>';
+ var body=!r.boards.length?'<p class="note">No ranked stats came back for this player.</p>':PCTAB==="seasons"?pcSeasons(r):PCTAB==="encounters"&&mhOn(r)?pcEncounters(r):pcOverview(r);
+ if(r.partial)body+='<p class="note">Some data was missing from the reply.</p>';
+ if(!r.boards.length)body+=pcProAcct();
+ var el=$("pcres");el.innerHTML='<div style="margin-top:18px"><button class="btn ghost sm" id="pcback" style="padding:6px 14px">← Back to search</button></div>'+head+body;
+ $("pcback").onclick=function(){PCR=null;el.innerHTML="";$("pcmsg").textContent="";var i=$("pcname");i.value="";i.focus();window.scrollTo(0,0)};
+ $("pcadd").onclick=function(){pcAdd(r.name,r.platform)};
+ var rf=$("pcrefresh");if(rf)rf.onclick=function(e){e.preventDefault();pcLookup(r.name,r.platform,true)};
+ var sb=$("pcsus");if(sb)sb.onclick=function(){if(sFind(r.name,r.platform,r.statsId)){navSet("suspects");return}susAdd({name:r.name,platform:r.platform,profileId:r.statsId||"",ubiId:r.ubiId||"",note:""});pcDraw()};
+ el.querySelectorAll("[data-tab]").forEach(function(x){x.onclick=function(){PCTAB=x.dataset.tab;pcDraw();}});
+ pcMeWire();
+ pcCopyWire();pcProWire(el);mhWire(el,r);
+ el.querySelectorAll("[data-lp]").forEach(function(x){x.onclick=function(){navSet("tracker");$("pcname").value=x.dataset.ln;$("pcplat").value=x.dataset.lp;pcSearch()}});
+ el.querySelectorAll("[data-b]").forEach(function(x){x.onclick=function(){PCB=+x.dataset.b;pcDraw()}});
+ el.querySelectorAll("[data-rb]").forEach(function(x){x.onclick=function(){PCRB=+x.dataset.rb;pcDraw()}});
+ var sa=$("pcseasons");if(sa)sa.onclick=function(){PCTAB="seasons";pcDraw()}}
+/* Looked-up profiles are saved on this PC (last 12, kept 30 days) so searching the same player
+   again, or reopening the app, doesn't spend API requests. "Refresh" fetches a fresh copy. */
+function pcCkey(n,plat){return plat+"|"+String(n).toLowerCase()}
+function pcCget(k){try{var o=JSON.parse(localStorage.getItem("r6t-profcache")||"{}"),e=o[k];if(e&&e.r&&Date.now()-e.at<2592e6)return e}catch(x){}return null}
+function pcCset(k,r){try{var o=JSON.parse(localStorage.getItem("r6t-profcache")||"{}");o[k]={at:Date.now(),r:r};var ks=Object.keys(o).sort(function(a,b){return o[b].at-o[a].at}).slice(0,12),p={};ks.forEach(function(x){p[x]=o[x]});localStorage.setItem("r6t-profcache",JSON.stringify(p))}catch(x){}}
+function pcSearch(){
+ var n=$("pcname").value.trim();if(!n){toast("Enter a player name first");return}
+ pcLookup(n,$("pcplat").value,false)}
+function pcLookup(n,plat,force){
+ if(!window.jtApp||!window.jtApp.tracker){$("pcmsg").textContent="Player lookup works in the desktop app.";return}
+ var ck=pcCkey(n,plat),hit=force?null:pcCget(ck);
+ $("pcmsg").textContent="Tracking…";$("pcres").innerHTML="";PCR=null;PCB=0;PCRB=0;PCTAB="overview";ENS="";
+ if(hit){var c=hit.r;c.fetchedAt=c.fetchedAt||new Date(hit.at).toISOString();PCR=c;PCB=Math.max(0,c.boards.map(function(x){return x.id}).indexOf("ranked"));$("pcmsg").textContent="";pcDraw();return}
+ window.jtApp.tracker.lookup(n,plat).then(function(r){
+  var empty=r.found&&!(r.level>0)&&!(r.seasons||[]).length&&!(r.boards||[]).some(function(x){return (x.matches||0)>0||(x.wins||0)+(x.losses||0)>0});
+  if(empty)r.found=false;
+  if(!r.found){$("pcmsg").textContent="No player found with that name on this platform.";return}
+  var ORD=["ranked_solo","ranked","standard","casual"];r.boards.sort(function(a,b){var x=ORD.indexOf(a.id),y=ORD.indexOf(b.id);return (x<0?9:x)-(y<0?9:y)});
+  pcCset(ck,r);PCR=r;PCB=Math.max(0,r.boards.map(function(x){return x.id}).indexOf("ranked"));
+  $("pcmsg").textContent="Tracked.";
+  setTimeout(function(){$("pcmsg").textContent="";pcDraw()},500)
+ },function(e){$("pcmsg").textContent=updErr(e)})}
+/* Match history (public build, Stats.CC). Lists and opened matches are cached on this PC so
+   looking again doesn't spend requests: a list refreshes after 10 minutes, a match never changes. */
+var MH_TTL=600000,MHL={},MHERR={};
+function mhStore(k,cap){return {
+ all:function(){try{var d=JSON.parse(localStorage.getItem(k)||"{}");return d&&typeof d==="object"?d:{}}catch(e){return {}}},
+ get:function(id){return this.all()[id]||null},
+ set:function(id,v){var d=this.all();d[id]=v;var ks=Object.keys(d);if(ks.length>cap){ks.sort(function(a,b){return (d[a].at||0)-(d[b].at||0)});ks.slice(0,ks.length-cap).forEach(function(x){delete d[x]})}try{localStorage.setItem(k,JSON.stringify(d))}catch(e){}}}}
+var MHS=mhStore("r6t-mh",30),MHM=mhStore("r6t-match",60);
+function mhOn(r){return !!(r&&r.provider==="statscc"&&r.statsId&&window.jtApp&&window.jtApp.tracker&&window.jtApp.tracker.matches)}
+function mhDay(t){var d=new Date(t);if(isNaN(d))return "Unknown date";var a=new Date();a.setHours(0,0,0,0);var b=new Date(d);b.setHours(0,0,0,0);var n=Math.round((a-b)/864e5);
+ return n===0?"Today":n===1?"Yesterday":d.toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short",year:d.getFullYear()===a.getFullYear()?undefined:"numeric"})}
+function mhTime(t){var d=new Date(t);return isNaN(d)?"":d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"})}
+function mhRes(x){return x==="win"?["W","#34c759"]:x==="loss"?["L","#ff5648"]:x==="abandon"?["A","#ff9f0a"]:x==="draw"?["D","var(--mute)"]:["–","var(--mute)"]}
+function mhHs(s){return s.kills>0?Math.round(100*s.headshots/s.kills)+"%":"-"}
+function mhRow(m){var R=mhRes(m.result),s=m.stats||{};
+ return '<button class="mhr" data-mid="'+esc(m.id)+'" style="border-left-color:'+R[1]+'" title="Open this match"><b class="mhres" style="color:'+R[1]+'">'+R[0]+'</b>'+
+  '<span class="mhmap"><b>'+esc(m.map)+'</b><small>'+esc(m.playlist)+(m.rank?' · '+esc(m.rank):"")+'</small></span>'+
+  '<span class="mhsc">'+(m.myScore!=null?esc(String(m.myScore))+'–'+esc(String(m.theirScore)):"-")+'</span>'+
+  '<span class="mhkda"><b>'+s.kills+' / '+s.deaths+' / '+s.assists+'</b><small>K / D / A</small></span>'+
+  '<span class="mhkda"><b>'+pcRatio(s.kills,s.deaths)+'</b><small>K/D</small></span>'+
+  '<span class="mhkda"><b>'+mhHs(s)+'</b><small>HS</small></span>'+
+  '<span class="mhtime">'+esc(mhTime(m.endedAt||m.startedAt))+'</span></button>'}
+function mhAvg(list){var k=0,d=0,h=0,n=0;list.forEach(function(m){var s=m.stats;if(!s)return;k+=s.kills||0;d+=s.deaths||0;h+=s.headshots||0;n++});if(!n)return "";
+ var kd=d>0?(k/d).toFixed(2):k.toFixed(2),hs=k>0?Math.round(100*h/k)+"%":"-",kpm=(k/n).toFixed(1);
+ return '<span class="mhavg" title="Average over the '+n+' matches shown"><span>K/D <b>'+kd+'</b></span><span>HS <b>'+hs+'</b></span><span>KPM <b>'+kpm+'</b></span></span>'}
+function mhRows(list){var out="",last=null,first=true,av=mhAvg(list);list.forEach(function(m){var d=mhDay(m.endedAt||m.startedAt);if(d!==last){out+='<div class="mhday"><span>'+esc(d)+'</span>'+(first?av:"")+'</div>';first=false;last=d}out+=mhRow(m)});return out}
+function pcMatchesCard(r){
+ if(!mhOn(r))return "";
+ var c=MHS.get(r.statsId),id=r.statsId,inner;
+ if(c&&c.list.length)inner=mhRows(c.list.slice(0,10))+'<button class="btn ghost sm" id="mhall" style="width:100%;margin-top:12px">Show full match history</button>';
+ else if(c)inner='<p class="note">No matches on record yet.</p>';
+ else if(MHERR[id])inner='<p class="note">'+esc(MHERR[id])+'</p><button class="btn ghost sm" id="mhretry">Try again</button>';
+ else inner='<p class="note">Loading matches…</p>';
+ var right=c?'<span class="note">Updated '+esc(pcAgo(new Date(c.at).toISOString()))+'</span> <button class="btn ghost sm" id="mhref" style="margin-left:8px;padding:3px 10px">Refresh</button>':"";
+ return pcCard("Match history",right,inner).replace('class="pcc"','class="pcc pcmh"')}
+function mhLoad(r,force){
+ var id=r.statsId;if(MHL[id])return;var c=MHS.get(id);
+ if(c&&!force&&Date.now()-c.at<MH_TTL)return;
+ MHL[id]=1;delete MHERR[id];
+ window.jtApp.tracker.matches(id,null,10).then(function(res){
+  var old=(c&&c.list)||[],ids={};res.matches.forEach(function(m){ids[m.id]=1});
+  MHS.set(id,{at:Date.now(),list:res.matches.concat(old.filter(function(m){return !ids[m.id]})).slice(0,200),more:res.more||old.length>res.matches.length});
+ },function(e){MHERR[id]=updErr(e)}).then(function(){delete MHL[id];if(PCR&&PCR.statsId===id&&PCTAB==="overview")pcDraw()})}
+var EN=new Map(),ENT="team",ENS="",ENL={},ENERR={};
+function enKey(r){return r.statsId+"|"+ENT+"|"+ENS}
+function enMin(){return ENT==="team"?5:3}
+function enSeasons(r){return (r.seasons||[]).filter(function(x){return x.slug&&x.matches>0}).slice().sort(function(a,b){return b.season-a.season}).slice(0,5)}
+function enSeason(r){var l=enSeasons(r);if(!l.length)return "";
+ return '<div style="margin:-6px 0 14px"><label class="note" for="ensel" style="margin-right:8px">Period</label><select id="ensel" style="max-width:320px"><option value="">Last 90 days</option>'+l.map(function(x){return '<option value="'+esc(x.slug)+'"'+(ENS===x.slug?" selected":"")+'>'+esc((x.name||("Season "+x.season))+(x.short?" · "+x.short:""))+'</option>'}).join("")+'</select></div>'}
+function enWhen(){return ENS?"in this season":"over the last 90 days"}
+function enList(c){var m=enMin();return c.list.filter(function(x){return x.count>=m})}
+function pcEncounters(r){
+ var k=enKey(r),c=EN.get(k),tg='<div class="pcmodes" style="margin-bottom:14px;max-width:320px"><button data-en="team" aria-pressed="'+(ENT==="team")+'">Teammates</button><button data-en="enemy" aria-pressed="'+(ENT==="enemy")+'">Enemies</button></div>'+enSeason(r),inner;
+ var L=c?enList(c):[];
+ if(c&&L.length)inner='<div class="engrid">'+L.map(function(x,i){
+   var bd=(x.banned?'<span class="mhbad b">Banned</span>':"")+(x.flagged?'<span class="mhbad f">Flagged</span>':"")+(sFind(x.name,x.platform,x.profileId)?'<span class="mhbad s">Suspect</span>':"");
+   var rp=x.rpDelta==null?"":'<span class="enrp" style="color:'+(x.rpDelta>0?"#30d158":x.rpDelta<0?"#ff5648":"inherit")+'" title="Your RP across '+x.rpMatches+' ranked games together">'+(x.rpDelta>0?"+":"")+x.rpDelta+' RP</span>';
+   return '<div class="encard"><div class="enico">'+(x.rank?pcIcon(x.rank,34,x.pos):"")+'</div><div class="enmid"><div class="enname"><a href="#" data-enl="'+i+'" title="Look up this player">'+esc(x.name)+'</a>'+bd+'</div><div class="note ensub">'+(x.rank?esc(x.rank)+' · ':"")+esc(pcAgo(x.lastAt))+'</div></div><div class="enright">'+rp+'<button class="btn ghost sm" data-ent="'+i+'">Track</button></div><div class="encount" title="Matches together">'+x.count+'</div></div>'}).join("")+'</div>'+
+   '<p class="note" style="margin-top:12px">Players met in '+enMin()+' or more matches '+enWhen()+', most often first. The RP figure is what you gained or lost across the ranked games you played with them, where Stats.CC can tell. The number on the right is matches together.</p>';
+ else if(c)inner='<p class="note">Nobody has shared '+enMin()+' or more matches with this player '+enWhen()+'.</p>';
+ else if(ENERR[k])inner='<p class="note">'+esc(ENERR[k])+'</p><button class="btn ghost sm" id="enretry">Try again</button>';
+ else inner='<p class="note">Loading…</p>';
+ var right=c?'<span class="note">Updated '+esc(pcAgo(new Date(c.at).toISOString()))+'</span> <button class="btn ghost sm" id="enref" style="margin-left:8px;padding:3px 10px">Refresh</button>':"";
+ return pcCard("Encounters",right,tg+inner)}
+function enLoad(r,force){
+ var k=enKey(r),c=EN.get(k);if(ENL[k]||(!force&&c&&Date.now()-c.at<6e5))return;if(ENERR[k]&&!force)return;
+ ENL[k]=1;delete ENERR[k];var t=ENT,sn=ENS,id=r.statsId,kk=k;
+ window.jtApp.tracker.encounters(id,t,50,sn||null).then(function(res){EN.set(kk,{at:Date.now(),list:res.list})},function(e){ENERR[kk]=updErr(e)}).then(function(){delete ENL[kk];if(PCR&&PCR.statsId===id&&PCTAB==="encounters")pcDraw()})}
+function enWire(el,r){
+ if(PCTAB!=="encounters")return;
+ enLoad(r,false);
+ el.querySelectorAll("[data-en]").forEach(function(x){x.onclick=function(){ENT=x.dataset.en;pcDraw()}});
+ var sel=$("ensel");if(sel)sel.onchange=function(){ENS=sel.value;pcDraw()};
+ var c=EN.get(enKey(r));
+ var f=$("enref");if(f)f.onclick=function(){f.disabled=true;f.textContent="Refreshing…";enLoad(r,true)};
+ var y=$("enretry");if(y)y.onclick=function(){enLoad(r,true);pcDraw()};
+ if(!c)return;
+ el.querySelectorAll("[data-enl]").forEach(function(x){x.onclick=function(e){e.preventDefault();var p=enList(c)[+x.dataset.enl];$("pcname").value=p.name;$("pcplat").value=p.platform||"uplay";pcSearch();window.scrollTo(0,0)}});
+ el.querySelectorAll("[data-ent]").forEach(function(x){x.onclick=function(){var p=enList(c)[+x.dataset.ent],pl=p.platform||"uplay";pcAdd(p.name,pl);
+  var w=state.watch.filter(function(y){return y.name.toLowerCase()===p.name.toLowerCase()&&y.platform===pl})[0];
+  if(w&&!w.note){w.note=(ENT==="enemy"?"Met as an opponent ":"Played with ")+p.count+" times "+enWhen();save();pcWatch()}
+  x.textContent="✓ Tracked";x.disabled=true}})}
+function mhWire(el,r){
+ if(!mhOn(r))return;
+ enWire(el,r);
+ if(PCTAB==="overview")mhLoad(r,false);
+ var a=$("mhall");if(a)a.onclick=function(){mhFull(r)};
+ var f=$("mhref");if(f)f.onclick=function(){f.disabled=true;f.textContent="Refreshing…";mhLoad(r,true)};
+ var t=$("mhretry");if(t)t.onclick=function(){mhLoad(r,true);pcDraw()};
+ el.querySelectorAll(".pcmh [data-mid]").forEach(function(x){x.onclick=function(){mhOpen(x.dataset.mid,r)}})}
+function mhOv(html){var o=$("mhov");$("mhbox").innerHTML=html;o.classList.remove("hidden");$("mhbox").scrollTop=0;return $("mhbox")}
+function mhClose(){$("mhov").classList.add("hidden")}
+function mhFull(r){
+ var c=MHS.get(r.statsId)||{list:[],more:true};
+ var box=mhOv('<div class="mhtop"><div><h3 style="margin:0">Match history</h3><div class="note">'+esc(r.name)+' · '+c.list.length+' matches loaded</div></div><button class="btn ghost sm" id="mhx">Close</button></div><div id="mhlist">'+mhRows(c.list)+'</div>'+(c.more!==false?'<button class="btn ghost sm" id="mhmore" style="width:100%;margin-top:12px">Load older matches</button>':'<p class="note" style="text-align:center">That’s every match on record.</p>'));
+ $("mhx").onclick=mhClose;
+ box.querySelectorAll("[data-mid]").forEach(function(x){x.onclick=function(){mhOpen(x.dataset.mid,r,true)}});
+ var mb=$("mhmore");if(mb)mb.onclick=function(){
+  var last=c.list[c.list.length-1];mb.disabled=true;mb.textContent="Loading…";
+  window.jtApp.tracker.matches(r.statsId,last?last.id:null,20).then(function(res){
+   var cur=MHS.get(r.statsId)||c,ids={};cur.list.forEach(function(m){ids[m.id]=1});
+   cur.list=cur.list.concat(res.matches.filter(function(m){return !ids[m.id]}));cur.more=res.more;MHS.set(r.statsId,cur);mhFull(r);
+  },function(e){mb.disabled=false;mb.textContent="Load older matches";toast(updErr(e))})}}
+function mhOpen(mid,r,fromFull){
+ var c=MHM.get(mid);
+ if(c&&c.m){mhMatch(c.m,r,fromFull);return}
+ mhOv('<div class="mhtop"><h3 style="margin:0">Loading match…</h3><button class="btn ghost sm" id="mhx">Close</button></div>');$("mhx").onclick=mhClose;
+ window.jtApp.tracker.match(mid).then(function(m){MHM.set(mid,{at:Date.now(),m:m});if(!$("mhov").classList.contains("hidden"))mhMatch(m,r,fromFull)},
+  function(e){mhOv('<div class="mhtop"><h3 style="margin:0">Couldn’t load the match</h3><button class="btn ghost sm" id="mhx">Close</button></div><p class="note">'+esc(updErr(e))+'</p>');$("mhx").onclick=mhClose})}
+var PARTYCOL=["","#bf5af2","#0a84ff","#ff9f0a","#30d158","#ff375f","#64d2ff"];
+function mhPlayerRow(p,i){var s=p.stats,pc=PARTYCOL[p.party%PARTYCOL.length||1];
+ var badges=(p.banned?'<span class="mhbad b">Banned</span>':"")+(p.flagged?'<span class="mhbad f">Flagged</span>':"")+(p.hidden?'<span class="mhbad h">Hidden</span>':"")+(!p.hidden&&sFind(p.name,p.platform,p.profileId)?'<span class="mhbad s">Suspect</span>':"");
+ return '<tr>'+
+  '<td><span class="mhpn">'+(p.party?'<i class="mhparty" style="background:'+pc+'" title="Likely queued together (party '+p.party+')"></i>':'<i class="mhparty"></i>')+
+   (p.hidden||!p.name?'<span>'+esc(p.name)+'</span>':'<a href="#" data-look="'+i+'" title="Look up this player">'+esc(p.name)+'</a>')+badges+'</span></td>'+
+  '<td><span class="mhpn">'+(p.rank?pcIcon(p.rank,20,p.pos)+'<span class="note">'+esc(p.rank)+'</span>':'<span class="note">-</span>')+'</span></td>'+
+  '<td>'+s.kills+'</td><td>'+s.deaths+'</td><td>'+s.assists+'</td><td><b>'+pcRatio(s.kills,s.deaths)+'</b></td><td>'+mhHs(s)+'</td><td>'+s.openingKills+'</td><td>'+s.clutches+'</td>'+
+  '<td class="mhact">'+(p.hidden?"":'<button class="btn ghost sm" data-track="'+i+'">Track</button><button class="btn ghost sm" data-susp="'+i+'">'+(sFind(p.name,p.platform,p.profileId)?"✓ Suspect":"Suspect")+'</button>')+'<button class="btn ghost sm" data-rep="'+i+'">Make a report</button></td></tr>'}
+function mhMatch(m,r,fromFull){
+ var me=m.players.filter(function(p){return p.profileId===r.statsId})[0],myT=me?me.team:0;
+ var sc=m.scores||[],my=sc[myT],th=sc[1-myT],R=mhRes(me?me.outcome:(my>th?"win":my<th?"loss":"draw"));
+ var team=function(t,label){var ps=m.players.map(function(p,i){return [p,i]}).filter(function(x){return x[0].team===t}).sort(function(a,b){return b[0].stats.kills-a[0].stats.kills||a[0].stats.deaths-b[0].stats.deaths});
+  return '<div class="mhteam"><div class="mhth"><b>'+esc(label)+'</b><span>'+(sc[t]!=null?esc(String(sc[t])):"-")+'</span></div><div style="overflow-x:auto"><table class="pctbl mhtbl"><tr><th>Player</th><th>Rank</th><th>K</th><th>D</th><th>A</th><th>K/D</th><th>HS</th><th title="Opening kills">OK</th><th title="Clutches won">CL</th><th></th></tr>'+ps.map(function(x){return mhPlayerRow(x[0],x[1])}).join("")+'</table></div></div>'};
+ var when=new Date(m.startedAt||m.endedAt);
+ var box=mhOv('<div class="mhtop"><div>'+(fromFull?'<button class="btn ghost sm" id="mhback" style="margin-bottom:10px">← Match history</button>':"")+
+  '<h3 style="margin:0">'+esc(m.map)+' <span class="note" style="font-weight:400">'+esc(m.playlist)+(m.mode&&m.mode!=="Bomb"?" · "+esc(m.mode):"")+'</span></h3>'+
+  '<div class="note">'+(isNaN(when)?"":esc(when.toLocaleString(undefined,{weekday:"short",day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"})))+(m.datacenter?' · '+esc(m.datacenter):"")+(m.rounds?' · '+m.rounds+' rounds':"")+'</div></div>'+
+  '<div style="text-align:right"><div class="mhbig" style="color:'+R[1]+'">'+(my!=null?esc(String(my))+' – '+esc(String(th)):"")+'</div><button class="btn ghost sm" id="mhx">Close</button></div></div>'+
+  team(myT,me?(me.name===r.name?r.name+"’s team":"Their team"):"Team A")+team(1-myT,"Enemy team")+
+  '<p class="note" style="margin-top:10px">Coloured dots mark players who likely queued together. Banned and Flagged come from Ubisoft and third-party anti-cheat records on Stats.CC.</p><div id="mhrep"></div>');
+ $("mhx").onclick=mhClose;var bk=$("mhback");if(bk)bk.onclick=function(){mhFull(r)};
+ box.querySelectorAll("[data-look]").forEach(function(x){x.onclick=function(e){e.preventDefault();var p=m.players[+x.dataset.look];mhClose();$("pcname").value=p.name;$("pcplat").value=p.platform||"uplay";pcSearch();window.scrollTo(0,0)}});
+ box.querySelectorAll("[data-track]").forEach(function(x){x.onclick=function(){var p=m.players[+x.dataset.track];pcAdd(p.name,p.platform||"uplay");
+  var w=state.watch.filter(function(y){return y.name.toLowerCase()===p.name.toLowerCase()&&y.platform===(p.platform||"uplay")})[0];
+  if(w&&!w.note){w.note="Seen on "+m.map+", "+(isNaN(when)?"":when.toLocaleDateString())+" (match "+m.id+")";save();pcWatch()}
+  x.textContent="✓ Tracked";x.disabled=true}});
+ box.querySelectorAll("[data-susp]").forEach(function(x){x.onclick=function(){var p=m.players[+x.dataset.susp];if(sFind(p.name,p.platform,p.profileId)){toast("Already on your suspects list");return}
+  susAdd({name:p.name,platform:p.platform||"uplay",profileId:p.profileId||"",ubiId:p.ubiId||"",lastActive:Date.parse(m.endedAt||m.startedAt)||0,note:"Seen on "+m.map+", "+(isNaN(when)?"":when.toLocaleDateString())+" (match "+m.id+")"});x.textContent="✓ Suspect"}});
+ box.querySelectorAll("[data-rep]").forEach(function(x){x.onclick=function(){mhReport(m,m.players[+x.dataset.rep],myT)}})}
+var PLN={uplay:"PC",psn:"PlayStation",xbl:"Xbox"};
+function mhTrackerLink(p){return p.profileId&&!p.hidden&&p.name?"https://stats.cc/siege/"+encodeURIComponent(p.name)+"/"+p.profileId:""}
+function mhReportText(m,p,ev,note){
+ return ["Your Ubisoft Name: "+(ME&&ME.name?ME.name:""),
+  "In-Game Offender Name: "+(p.name||""),
+  "Tracker link: "+mhTrackerLink(p),
+  "Match ID: "+m.id,
+  "Evidence/Clip: "+(ev||""),
+  "Additional Info: "+(note||"")].join("\n")}
+function mhReport(m,p,myT){
+ var el=$("mhrep"),mine=ME&&ME.name?"":'<div class="note" style="margin-bottom:8px">Tip: press “Set as my profile” on your own profile and your Ubisoft name fills in here.</div>';
+ el.innerHTML=pcCard("Report · "+p.name,"",mine+'<label class="note" for="mhev">Evidence / clip link</label><input id="mhev" type="text" style="width:100%;margin:6px 0 10px" placeholder="Paste a clip or video link"><label class="note" for="mhnote">Additional info (kept on this PC)</label><textarea id="mhnote" rows="4" style="width:100%;margin:6px 0 10px;resize:vertical"></textarea><pre id="mhtxt" class="mhpre"></pre><div class="row" style="gap:8px;margin-top:10px"><button class="btn" id="mhcopy">Copy report</button><span class="note">Paste it into your report to Ubisoft.</span></div>'+(p.hidden?'<div class="note" style="margin-top:8px">This player’s name is hidden in the match, so the offender name and tracker link are the anonymised ones. The match ID identifies them.</div>':""));
+ var k="r6t-repnote:"+m.id+":"+p.profileId,k2=k+":ev",n=$("mhnote"),e=$("mhev");try{n.value=localStorage.getItem(k)||"";e.value=localStorage.getItem(k2)||""}catch(x){}
+ var upd=function(){$("mhtxt").textContent=mhReportText(m,p,e.value.trim(),n.value.trim());try{localStorage.setItem(k,n.value);localStorage.setItem(k2,e.value)}catch(x){}};
+ n.oninput=upd;e.oninput=upd;upd();
+ $("mhcopy").onclick=function(){pcCopyText($("mhtxt").textContent,function(ok){toast(ok===false?"Couldn’t copy":"Report copied")})};
+ el.scrollIntoView({behavior:"smooth",block:"start"});e.focus()}
+$("pcksave").onclick=function(){
+ var k=$("pckin").value.trim();if(!k){toast("Paste the API key first");return}
+ $("pcks").textContent="Checking the key…";
+ window.jtApp.tracker.saveKey(k).then(function(r){$("pckin").value="";toast("Key saved");pcKeyUi().then(function(){$("pcks").textContent=$("pcks").textContent+" "+pcUsage(r.usage)})},function(er){$("pcks").textContent=updErr(er)})};
+$("pckusage").onclick=function(){window.jtApp.tracker.usage().then(function(u){$("pcks").textContent="API key saved. "+pcUsage(u)},function(e){$("pcks").textContent=updErr(e)})};
+$("pckclear").onclick=function(){window.jtApp.tracker.clear().then(function(){toast("Key removed");pcKeyUi()})};
+$("pckin").onkeydown=function(e){if(e.key==="Enter")$("pcksave").click()};
+if($("pckdebug"))$("pckdebug").onclick=function(){var f=window.jtApp.tracker.debugDump;if(!f){toast("This needs the latest installer");return}f().then(function(r){toast("Saved tracked-debug.json to your Desktop")},function(e){toast(updErr(e))})};
+$("pckeyclose").onclick=pcKeyClose;
+$("mhov").onclick=function(e){if(e.target.id==="mhov")mhClose()};
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("mhov").classList.contains("hidden"))mhClose()});
+$("pckey").onclick=function(e){if(e.target.id==="pckey")pcKeyClose()};
+$("pcgo").onclick=pcSearch;$("pcname").onkeydown=function(e){if(e.key==="Enter")pcSearch()};
+
+var ACCS=[["Default",""],["Red","#ff3b30"],["Orange","#ff8a1f"],["Amber","#f5c518"],["Green","#34c759"],["Teal","#14b8a6"],["Blue","#3b82f6"],["Purple","#a855f7"],["Pink","#ec4899"]];
+function accGet(){try{var a=localStorage.getItem("r6t-accent");return /^#[0-9a-f]{6}$/i.test(a||"")?a.toLowerCase():""}catch(e){return ""}}
+function accApply(h){
+ var s=document.documentElement.style;
+ if(h){var n=parseInt(h.slice(1),16);s.setProperty("--acc",h);s.setProperty("--tab",h);s.setProperty("--mint",h);s.setProperty("--logo",h);s.setProperty("--acc-ink",(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))>150?"#0b0b0b":"#fff")}
+ else["--acc","--tab","--mint","--logo","--acc-ink"].forEach(function(k){s.removeProperty(k)})}
+function accDraw(){
+ var cur=accGet();
+ $("accgrid").innerHTML=ACCS.map(function(a){
+  var bg=a[1]||"linear-gradient(135deg,var(--bg) 50%,var(--ink) 50%)";
+  return '<button class="sw" data-c="'+a[1]+'" style="background:'+bg+'" title="'+a[0]+'" aria-label="'+a[0]+'" aria-pressed="'+(a[1]===cur)+'"></button>'}).join("");
+ $("accgrid").querySelectorAll(".sw").forEach(function(b){b.onclick=function(){accSet(b.dataset.c)}});
+ if(cur)$("acccustom").value=cur}
+function accSet(h){
+ accApply(h);
+ try{if(h)localStorage.setItem("r6t-accent",h);else localStorage.removeItem("r6t-accent")}catch(e){}
+ accDraw()}
+function accToggle(open){
+ var p=$("accpop");if(open===undefined)open=p.classList.contains("hidden");
+ p.classList.toggle("hidden",!open);$("accbtn").setAttribute("aria-expanded",open)}
+$("accbtn").onclick=function(e){e.stopPropagation();accToggle()};
+$("accpop").onclick=function(e){e.stopPropagation()};
+$("acccustom").oninput=function(){accSet(this.value.toLowerCase())};
+document.addEventListener("click",function(){accToggle(false)});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")accToggle(false)});
+accDraw();
+function themeLabel(){var t=document.documentElement.getAttribute("data-theme");$("theme").textContent=t==="dark"?"☀":"☾"}
+$("theme").onclick=function(){var t=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";document.documentElement.setAttribute("data-theme",t);try{localStorage.setItem("r6t-theme",t)}catch(e){}themeLabel()};
+
+function updErr2(e){return updErr(e)}
+function doUpdate(){
+ if(!window.jtApp){toast("Updates work in the desktop app");return}
+ window.jtApp.update().then(function(r){if(r&&r.canceled)return;toast("Update installed. Reloading…")},function(e){toast("Update failed: "+updErr(e))})}
+function updInit(){
+ if(!window.jtApp)return;
+ $("fupd").classList.remove("hidden");$("fupd").onclick=doUpdate}
+function keyInit(){
+ if(!window.jtApp||!window.jtApp.tracker)return;
+ $("fkey").classList.remove("hidden");$("fkey").onclick=pcKeyOpen}
+
+/* My profile: your own name and Ubisoft ID, kept on this PC. */
+var PCME=false;
+var ME=(function(){try{var d=JSON.parse(localStorage.getItem("r6t-me")||"null");return d&&typeof d==="object"?d:{}}catch(e){return {}}})();
+function meSave(){var j=JSON.stringify(ME),ok=false;try{localStorage.setItem("r6t-me",j);ok=true}catch(e){}
+ try{if(window.jtApp&&window.jtApp.me){window.jtApp.me.set(j).then(function(){},function(){})}else if(!ok)toast("Couldn’t save")}catch(e){}}
+function meRefresh(){if(PCR)pcDraw()}
+var ME_ID=/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+function pcCopyBtn(r){return r&&r.found!==false?'<button class="btn ghost sm" id="pccopyid" title="Copy Ubisoft ID" aria-label="Copy Ubisoft ID" style="margin-left:10px;padding:3px 9px;font-size:11px;vertical-align:middle;letter-spacing:.04em">Copy ID</button>':""}
+function pcCopyText(t,done){
+ var fb=function(){try{var a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();var ok=document.execCommand("copy");document.body.removeChild(a);done(ok)}catch(e){done(false)}};
+ try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){done(true)},fb);else fb()}catch(e){fb()}}
+var UBI_RE=/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+function pcResolveId(r,cb){
+ var u=pcUid(r);if(u){cb(u);return}
+ if(!window.jtApp||!window.jtApp.tracker||!window.jtApp.tracker.statsLink){cb("");return}
+ window.jtApp.tracker.statsLink(r.name,r.platform).then(function(x){
+  var seg=x&&x.url?decodeURIComponent(String(x.url).split("/").pop()):"";
+  if(UBI_RE.test(seg)){r.ubiId=seg.toLowerCase();cb(r.ubiId)}else cb("")},function(){cb("")})}
+function pcUid(r){return (r&&r.ubiId)||(PCME&&ME.id)||""}
+function pcCopyWire(){
+ var cb=$("pccopyid");if(cb&&PCR)cb.onclick=function(){var R=PCR;pcResolveId(R,function(u){if(!u){toast("Couldn’t find this player’s Ubisoft ID");return}pcCopyText(u,function(ok){toast(ok?"Ubisoft ID copied":"Couldn’t copy");if(ok){var o=cb.textContent;cb.textContent="Copied";setTimeout(function(){if(cb.isConnected)cb.textContent=o},1500)}})})};
+}
+function meDate(s){var d=new Date(s);return isNaN(d)?"-":d.toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"})}
+function pcProStat(r){return ""}
+var SOCN={twitch:"Twitch",youtube:"YouTube",x:"X",tiktok:"TikTok"};
+function pcProLinked(r){var l=(r&&r.socials)||[];if(!l.length)return "";
+ return '<div class="note" style="margin:14px 0 6px;font-size:11px;letter-spacing:.08em">LINKED ACCOUNTS</div>'+l.map(function(x){return '<div class="pcr"><span class="pcplat">'+esc(SOCN[x.type]||x.type)+'</span><a href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer" style="color:inherit;font:inherit;font-weight:700;text-decoration:none;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%" title="Opens in your browser">'+esc(String(x.handle).replace(/^@+/,""))+'</a></div>'}).join("")+'<div class="note" style="margin-top:6px;font-size:11px">Shown by the player on their own Stats.CC profile.</div>'}
+function pcProAcct(){return ""}
+function pcProWire(el){}
+function meInit(){
+ try{if(window.jtApp&&window.jtApp.me)window.jtApp.me.get().then(function(s){
+  var d=null;try{d=s?JSON.parse(s):null}catch(e){d=null}
+  if(!d||typeof d!=="object")return;
+  var had=!!(ME.name||ME.id||ME.acct);
+  if(!had){ME=d;try{localStorage.setItem("r6t-me",JSON.stringify(ME))}catch(e){}}
+  else if(!ME.acct&&d.acct&&d.id===ME.id){ME.acct=d.acct;try{localStorage.setItem("r6t-me",JSON.stringify(ME))}catch(e){}}
+  if(had)meSave();else{try{window.jtApp.me.set(JSON.stringify(ME)).then(function(){},function(){})}catch(e){}}
+  if(PCR)pcDraw()
+ },function(){})}catch(e){}}
+/* "Mine" = the profile you set with the button. Only that profile gets the Account card and your links. */
+function isMe(r){return !!(r&&ME.name&&ME.plat&&r.platform===ME.plat&&String(r.name||"").toLowerCase()===String(ME.name).toLowerCase())}
+function pcMeBtn(r){return '<button class="btn ghost sm" id="pcme">'+(isMe(r)?"✓ My profile":"Set as my profile")+'</button>'}
+function pcMeWire(){
+ var b=$("pcme");if(!b||!PCR)return;var r=PCR;
+ b.onclick=function(){
+  if(isMe(r)){delete ME.name;delete ME.plat;delete ME.id;delete ME.acct;meSave();toast("My profile cleared");pcWatch();pcDraw();return}
+  pcResolveId(r,function(u){
+   var same=ME.name&&String(ME.name).toLowerCase()===String(r.name).toLowerCase()&&ME.plat===r.platform;
+   if(!same){delete ME.acct;delete ME.links}
+   ME.name=r.name;ME.plat=r.platform;ME.id=u||"";meSave();
+   var had=state.watch.some(function(w){return w.platform===r.platform&&String(w.name).toLowerCase()===String(r.name).toLowerCase()});
+   if(!had){state.watch.push({id:uid("w"),name:r.name,platform:r.platform,tag:"Watch",note:"",added:Date.now()});save()}
+   pcWatch();toast(had?"Saved as your profile":"Saved as your profile and added to favorites");pcDraw()})}}
+var SUST=["","Closet cheater","Rage hacker","Smurf","Boosted","Other"],SUSR=["","Aimbot","Wallhack / ESP","Spinbot","Triggerbot","No recoil / macro","Boosting / smurfing","Other"],SUSS=["Suspected","Reported","Banned","Cleared"],SUSC={Suspected:"#ff9f0a",Reported:"#0a84ff",Banned:"#ff5648",Cleared:"#30d158"},SUSF="All";
+function sFind(name,plat,pid){var n=String(name||"").toLowerCase();return (state.suspects||[]).filter(function(x){return (pid&&x.profileId&&x.profileId===pid)||(x.name.toLowerCase()===n&&(!plat||!x.platform||x.platform===plat))})[0]}
+function susBtn(r){if(isMe(r))return "";var on=!!sFind(r.name,r.platform,r.statsId);return '<button class="btn ghost sm" id="pcsus" title="'+(on?"Open your suspects list":"Add this player to your suspects list")+'">'+(on?"✓ On suspects list":"Add to suspects")+'</button>'}
+function susCount(){var n=state.suspects.length,b=$("susn");if(!b)return;b.textContent=n;b.classList.toggle("hidden",!n)}
+function susAdd(o){if(sFind(o.name,o.platform,o.profileId)){toast("Already on your suspects list");return}
+ state.suspects.unshift({id:uid("s"),name:o.name,platform:o.platform||"uplay",status:"Not banned",reason:"",evidence:"",note:o.note||"",added:Date.now(),lastActive:o.lastActive||0,profileId:o.profileId||"",ubiId:o.ubiId||""});save();susCount();toast("Added to suspects")}
+function susLast(r){var t=0,c=r.statsId&&MHS&&MHS.get(r.statsId);
+ if(c&&c.list&&c.list[0]){var d=Date.parse(c.list[0].endedAt||c.list[0].startedAt);if(d)t=Math.max(t,d)}
+ var h=r.history;if(h&&h.length){var e=h[h.length-1];var d2=Date.parse(e&&e.t);if(d2)t=Math.max(t,d2)}
+ return t}
+function susSync(r){var x=sFind(r.name,r.platform,r.statsId);if(!x)return;var ch=false;
+ if(r.statsId&&x.profileId!==r.statsId){x.profileId=r.statsId;ch=true}if(r.ubiId&&x.ubiId!==r.ubiId){x.ubiId=r.ubiId;ch=true}if(r.name&&x.name!==r.name){x.name=r.name;ch=true}
+ var la=susLast(r);if(la&&la!==x.lastActive){x.lastActive=la;ch=true}
+ if(r.banned&&r.banned.isBanned&&x.status!=="Banned"){x.status="Banned";x.bannedAt=Date.now();ch=true;toast(r.name+" is now banned by Ubisoft")}
+ if(ch){save();var s=$("sus");if(s&&!s.classList.contains("hidden"))susDraw()}}
+function susText(){return state.suspects.map(function(x){return x.name+" ("+({uplay:"PC",psn:"PlayStation",xbl:"Xbox"}[x.platform]||"")+") · "+x.status+(x.reason?" · "+x.reason:"")+(x.profileId?" · profile "+x.profileId:"")}).join("\n")}
+function susReport(x){
+ var mm=/match ([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})/i.exec(x.note||""),mid=x.matchId||(mm?mm[1]:""),link=x.profileId&&x.name?"https://stats.cc/siege/"+encodeURIComponent(x.name)+"/"+x.profileId:"";
+ var box=mhOv('<div class="mhtop"><h3 style="margin:0">Report · '+esc(x.name)+'</h3><button class="btn ghost sm" id="mhx">Close</button></div>'+
+  (ME&&ME.name?"":'<div class="note" style="margin-bottom:8px">Tip: press “Set as my profile” on your own profile and your Ubisoft name fills in here.</div>')+
+  '<label class="note" for="srmid">Match ID</label><input id="srmid" type="text" style="width:100%;margin:6px 0 10px" value="'+esc(mid)+'" placeholder="Paste a match ID (open a match from their profile to get one)">'+
+  '<label class="note" for="srev">Evidence / clip link</label><input id="srev" type="text" style="width:100%;margin:6px 0 10px" value="'+esc(x.evidence||"")+'" placeholder="Paste a clip or video link">'+
+  '<label class="note" for="srnote">Additional info</label><textarea id="srnote" rows="4" style="width:100%;margin:6px 0 10px;resize:vertical" placeholder="'+esc(x.type?"Suspected "+x.type.toLowerCase():"")+'">'+esc(x.note||"")+'</textarea>'+
+  '<pre id="srtxt" class="mhpre"></pre><div class="row" style="gap:8px;margin-top:10px"><button class="btn" id="srcopy">Copy report</button><span class="note">Paste it into your report to Ubisoft.</span></div>');
+ $("mhx").onclick=mhClose;
+ var t=$("srtxt"),a=$("srmid"),e=$("srev"),n=$("srnote");
+ var upd=function(){t.textContent=["Your Ubisoft Name: "+(ME&&ME.name?ME.name:""),"In-Game Offender Name: "+x.name,"Tracker link: "+link,"Match ID: "+a.value.trim(),"Evidence/Clip: "+e.value.trim(),"Additional Info: "+(n.value.trim()||(x.type?"Suspected "+x.type.toLowerCase():""))].join("\n");
+  x.matchId=a.value.trim();x.evidence=e.value.trim();x.note=n.value;save()};
+ a.oninput=e.oninput=n.oninput=upd;upd();
+ $("srcopy").onclick=function(){pcCopyText(t.textContent,function(ok){toast(ok===false?"Couldn’t copy":"Report copied")})}}
+function susDraw(){
+ susCount();var el=$("suslist"),P={uplay:"PC",psn:"PlayStation",xbl:"Xbox"},all=state.suspects;
+ all.forEach(function(x){if(x.status!=="Banned")x.status="Not banned"});
+ var head='<div class="surow suhd"><span>Name</span><span>Platform</span><span>Last active</span><span>Type</span><span>Status</span><span></span><span></span></div>';
+ var rows=all.map(function(x){var id=esc(x.id),bn=x.status==="Banned";
+  return '<div class="surow" data-s="'+id+'"><a href="#" class="susname" data-sgo="'+id+'" title="Look up this player">'+esc(x.name)+'</a><span class="note">'+(P[x.platform]||"")+'</span><span class="note" title="'+(x.lastActive?esc(new Date(x.lastActive).toLocaleString()):"Opens fill this in once the player has been looked up")+'">'+(x.lastActive?esc(pcAgo(new Date(x.lastActive).toISOString())):"-")+'</span><select data-stype="'+id+'">'+SUST.map(function(t){return '<option value="'+esc(t)+'"'+((x.type===t||(t==="Other"&&x.type==="Booster"))?" selected":"")+'>'+(t||"Type…")+'</option>'}).join("")+'</select><select data-sst="'+id+'" style="color:'+(bn?"#ff5648":"inherit")+'"><option'+(bn?"":" selected")+'>Not banned</option><option'+(bn?" selected":"")+'>Banned</option></select><button class="btn ghost sm" data-srep="'+id+'">Report</button><button class="btn ghost sm del wb" data-srm="'+id+'">Remove</button></div>'}).join("");
+ var add='<div class="wrow" style="margin-top:14px;width:100%;display:flex;gap:8px"><select id="susplat" style="width:auto"><option value="uplay">PC</option><option value="psn">PlayStation</option><option value="xbl">Xbox</option></select><input type="text" id="susname" placeholder="Add a name by hand" style="flex:1 1 auto;width:auto;min-width:0"><button class="btn ghost sm wb" id="susa">Add</button></div>';
+ el.innerHTML=(all.length?head+rows:'<div class="empty">No suspects yet. Open a player and press Add to suspects, or pick a player in a match lobby.</div>')+add;
+ var get=function(id){return state.suspects.filter(function(y){return y.id===id})[0]};
+ el.querySelectorAll("[data-sgo]").forEach(function(a){a.onclick=function(e){e.preventDefault();var x=get(a.dataset.sgo);if(!x)return;navSet("tracker");$("pcname").value=x.name;$("pcplat").value=x.platform||"uplay";pcSearch();window.scrollTo(0,0)}});
+ el.querySelectorAll("[data-stype]").forEach(function(b){b.onchange=function(){var x=get(b.dataset.stype);if(x){x.type=b.value;save()}}});
+ el.querySelectorAll("[data-sst]").forEach(function(b){b.onchange=function(){var x=get(b.dataset.sst);if(!x)return;x.status=b.value;if(x.status==="Banned")x.bannedAt=Date.now();save();susDraw()}});
+ el.querySelectorAll("[data-srep]").forEach(function(b){b.onclick=function(){var x=get(b.dataset.srep);if(x)susReport(x)}});
+ el.querySelectorAll("[data-srm]").forEach(function(b){b.onclick=function(){vtwo(b,"Confirm remove",function(){state.suspects=state.suspects.filter(function(y){return y.id!==b.dataset.srm});save();susDraw()})}});
+ var a=$("susa"),n=$("susname");a.onclick=function(){var v=n.value.trim();if(!v)return;susAdd({name:v,platform:$("susplat").value});n.value="";susDraw()};n.onkeydown=function(e){if(e.key==="Enter")a.onclick()}}
+var LBS={platform:"pc",season:"",stat:"rp",view:0,q:""},LBD=null,LBC=lbRestore(),LBERR="",LBLOAD=false,LBSEAS=[],LBCUR="";
+function lbRestore(){var m=new Map();try{var o=JSON.parse(localStorage.getItem("r6t-lbcache")||"{}");Object.keys(o).forEach(function(k){if(o[k]&&Array.isArray(o[k].entries))m.set(k,o[k])})}catch(e){}return m}
+function lbSave(){try{var a=Array.from(LBC.entries()).sort(function(x,y){return (y[1].at||0)-(x[1].at||0)}).slice(0,8),o={};a.forEach(function(e){o[e[0]]=e[1]});localStorage.setItem("r6t-lbcache",JSON.stringify(o))}catch(e){}}
+function lbOn(){return !!(window.jtApp&&window.jtApp.tracker&&window.jtApp.tracker.leaderboard)}
+function lbKey(){return LBS.platform+"|"+LBS.season+"|"+LBS.stat}
+function lbDraw(){
+ var el=$("lbbody");if(!el)return;
+ if(!lbOn()){el.innerHTML='<p class="note" style="text-align:center">In development.</p>';return}
+ var STN={rp:"Rank points",wins:"Wins",kills:"Kills"},PLN={pc:"PC",console:"Console",all:"All platforms"};
+ var seasOpts='<option value="">Current season</option>'+LBSEAS.filter(function(x){return x.slug!==LBCUR}).map(function(x){return '<option value="'+esc(x.slug)+'"'+(LBS.season===x.slug?" selected":"")+'>'+esc((x.short||"")+(x.name?" · "+x.name:""))+'</option>'}).join("");
+ var ctl='<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;margin-bottom:6px"><select id="lbplat" style="width:auto">'+Object.keys(PLN).map(function(k){return '<option value="'+k+'"'+(LBS.platform===k?" selected":"")+'>'+PLN[k]+'</option>'}).join("")+'</select><select id="lbseas" style="width:auto">'+seasOpts+'</select><button class="btn" id="lbload" title="Uses 1 Stats.CC request and brings back the top 100"'+(LBLOAD?" disabled":"")+'>'+(LBLOAD?"Loading…":LBC.get(lbKey())?"Reload":"Load leaderboard")+'</button></div>';
+ var c=LBC.get(lbKey()),body="";
+ if(LBERR)body='<p class="note" style="text-align:center;margin-top:14px">'+esc(LBERR)+'</p>';
+ else if(c){
+  var all=c.entries.filter(function(x){return !LBS.q||x.name.toLowerCase().indexOf(LBS.q.toLowerCase())>=0}),PER=25,pages=Math.max(1,Math.ceil(all.length/PER)),v=Math.min(LBS.view,pages-1),sl=all.slice(v*PER,v*PER+PER);
+  var vh={rp:"Rank points",wins:"Wins",kills:"Kills"}[c.stat]||"Value";
+  var rows=sl.map(function(x,i){var gi=c.entries.indexOf(x),dl=x.delta>0?'<span style="color:#30d158">▲ '+x.delta+'</span>':x.delta<0?'<span style="color:#ff5648">▼ '+(-x.delta)+'</span>':'<span class="note">–</span>';
+   var bd=(x.banned?'<span class="mhbad b">Banned</span>':"")+(x.flagged?'<span class="mhbad f">Flagged</span>':"")+(sFind(x.name,x.platform,x.profileId)?'<span class="mhbad s">Suspect</span>':"");
+   return '<tr><td><b>'+x.position+'</b> <span style="font-size:11px">'+dl+'</span></td><td><span class="mhpn">'+(x.rank?pcIcon(x.rank,38,c.platform==="all"?x.pos:x.position):"")+'<a href="#" data-lbl="'+gi+'" style="color:inherit;font-weight:600;text-decoration:none" title="Look up this player">'+esc(x.name)+'</a>'+bd+'</span></td><td><b>'+pcFmt(x.value)+'</b>'+(c.stat==="rp"?' <span class="note">RP</span>':"")+'</td><td>'+(x.kd==null?"-":x.kd.toFixed(2))+'</td><td>'+(x.wr==null?"-":Math.round(x.wr)+"%")+'</td><td class="note">'+pcFmt(x.matches)+'</td><td class="mhact"><button class="btn ghost sm" data-lbt="'+gi+'">Track</button><button class="btn ghost sm" data-lbs="'+gi+'">'+(sFind(x.name,x.platform,x.profileId)?"✓ Suspect":"Suspect")+'</button></td></tr>'}).join("");
+  body='<div style="border:1px solid var(--line);margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);gap:10px;flex-wrap:wrap"><b style="letter-spacing:.12em;font-size:12px;text-transform:uppercase">Ranked · '+esc(PLN[c.platform]||"")+(c.seasonName?" · "+esc(c.seasonName):"")+'</b><span class="note">'+(c.at?"Saved "+esc(pcAgo(new Date(c.at).toISOString()))+" · ":"")+(c.lastUpdated?"Updated "+esc(pcAgo(c.lastUpdated)):"")+'</span></div><div style="padding:10px 16px"><input type="search" id="lbq" value="'+esc(LBS.q)+'" placeholder="Find a player in the top '+c.entries.length+'" style="max-width:320px;margin-bottom:10px">'+
+   (sl.length?'<table class="pctbl"><tr><th>#</th><th>Player</th><th>'+vh+'</th><th>K/D</th><th>Win rate</th><th>Matches</th><th></th></tr>'+rows+'</table>':'<p class="note">Nobody on this list matches.</p>')+
+   '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:10px"><button class="btn ghost sm" id="lbprev"'+(v<=0?" disabled":"")+'>← Previous</button><span class="note">Showing '+(all.length?v*PER+1:0)+'–'+Math.min(all.length,v*PER+PER)+' of '+all.length+(LBS.q?" matches":" loaded")+(c.totalItems?" · "+pcFmt(c.totalItems)+" players on the board":"")+'</span><button class="btn ghost sm" id="lbnext"'+(v>=pages-1?" disabled":"")+'>Next →</button></div></div></div>';
+ }
+ el.innerHTML=ctl+body;
+ var g=function(i){return c&&c.entries[+i]};
+ $("lbplat").onchange=function(){LBS.platform=this.value;LBS.view=0;LBERR="";lbDraw()};
+ $("lbseas").onchange=function(){LBS.season=this.value;LBS.view=0;LBERR="";lbDraw()};
+ $("lbload").onclick=lbLoad;
+ var q=$("lbq");if(q)q.oninput=function(){LBS.q=q.value;LBS.view=0;var pos=q.selectionStart;lbDraw();var n=$("lbq");n.focus();n.setSelectionRange(pos,pos)};
+ var pv=$("lbprev"),nx=$("lbnext");if(pv)pv.onclick=function(){LBS.view=Math.max(0,LBS.view-1);lbDraw()};if(nx)nx.onclick=function(){LBS.view++;lbDraw()};
+ el.querySelectorAll("[data-lbl]").forEach(function(a){a.onclick=function(e){e.preventDefault();var x=g(a.dataset.lbl);if(!x)return;navSet("tracker");$("pcname").value=x.name;$("pcplat").value=x.platform||"uplay";pcSearch();window.scrollTo(0,0)}});
+ el.querySelectorAll("[data-lbt]").forEach(function(b){b.onclick=function(){var x=g(b.dataset.lbt);if(!x)return;pcAdd(x.name,x.platform||"uplay");b.textContent="✓ Tracked";b.disabled=true}});
+ el.querySelectorAll("[data-lbs]").forEach(function(b){b.onclick=function(){var x=g(b.dataset.lbs);if(!x)return;susAdd({name:x.name,platform:x.platform||"uplay",profileId:x.profileId,ubiId:x.ubiId,note:"On the ranked leaderboard (#"+x.position+")"});b.textContent="✓ Suspect"}})}
+var LBUSE="";
+function lbLoad(){
+ var k=lbKey(),c=LBC.get(k);if(LBLOAD)return;
+ if(c&&Date.now()-c.at<6e5){toast("Already loaded in the last 10 minutes");return}
+ LBLOAD=true;LBERR="";lbDraw();
+ window.jtApp.tracker.leaderboard(LBS.platform,LBS.season||null,LBS.stat,1).then(function(res){res.at=Date.now();LBC.set(k,res);lbSave();LBSEAS=res.seasons||LBSEAS;LBCUR=res.current||LBCUR;LBS.view=0},function(e){LBERR=updErr(e)}).then(function(){LBLOAD=false;lbDraw()})}
+function lbInit(){if(lbOn()&&window.jtApp.tracker.lbMeta&&!LBSEAS.length)window.jtApp.tracker.lbMeta().then(function(m){LBSEAS=m.seasons||[];LBCUR=m.current||"";lbDraw()},function(){});lbDraw()}
+function navSet(v){
+ $("pc").classList.toggle("hidden",v!=="tracker");
+ $("sus").classList.toggle("hidden",v!=="suspects");if(v==="leaderboards")lbInit();
+ $("navsus").setAttribute("aria-selected",v==="suspects");if(v==="suspects")susDraw();
+ $("lb").classList.toggle("hidden",v!=="leaderboards");
+ $("navtracker").setAttribute("aria-selected",v==="tracker");
+ $("navlb").setAttribute("aria-selected",v==="leaderboards")}
+$("navtracker").onclick=function(){navSet("tracker")};
+$("navlb").onclick=function(){navSet("leaderboards")};
+$("navsus").onclick=function(){navSet("suspects")};
+
+themeLabel();
+updInit();
+keyInit();
+meInit();osUi();
+pcInit();
+})();
+</script>
+</body>
+</html>

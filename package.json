@@ -1,0 +1,49 @@
+{
+  "name": "tracked",
+  "version": "0.1.0",
+  "description": "Tracked: Rainbow Six Siege player lookup, favorites and suspects, powered by stats.cc.",
+  "main": "main.js",
+  "author": "Jigsaw",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win"
+  },
+  "build": {
+    "appId": "com.jigsaw.tracked",
+    "productName": "Tracked",
+    "files": [
+      "main.js",
+      "preload.js",
+      "statscc.js",
+      "app/**/*",
+      "build/icon.png"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Tracked-${version}-Setup.${ext}"
+    },
+    "portable": {
+      "artifactName": "Tracked-${version}-Portable.${ext}"
+    },
+    "directories": {
+      "output": "dist"
+    }
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "allowScripts": {
+    "electron@33.4.11": true
+  }
+}
