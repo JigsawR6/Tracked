@@ -1,46 +1,67 @@
-# Tracked
+<h1 align="center">Tracked</h1>
 
-A Windows desktop app for looking up Rainbow Six Siege players, and keeping private favorites and suspects lists.
+<p align="center">
+A Windows desktop app for looking up Rainbow Six Siege players, reading their match history, and keeping private favorites and suspects lists.
+</p>
 
-Player data comes from the [Stats.CC](https://stats.cc) API.
+<p align="center">
+Player data by <a href="https://stats.cc">Stats.CC</a> &middot; Not affiliated with or endorsed by Ubisoft or Stats.CC
+</p>
 
-## Features
-
-- Player lookup with a ranked overview for Solo / Duo, Flex and Legend Division, a seasons history for each, and platform info
-- Match history with a full lobby view (both teams, ranks, K/D/A, party markers), each match labelled Ranked - Flex, Ranked - Solo / Duo or Legends, and K/D, HS and KPM averages for each day
-- Encounters: most-met teammates and enemies, for the last 90 days or a chosen season
-- Ranked leaderboard (top 100)
-- Favorites list
-- Suspects list with a note, a suspected type and a ban status
-- Match history filters by queue, with Banned and Flagged tags on matches that involve a banned player or one on your suspects list
-- Pro tools, built for actual pros and unlocked with Activate Pro in the footer: a report builder that follows the Pro report form, and a clip tool that trims a video to a size you can upload
+<p align="center">
+  <img src="screenshots/profile-overview.png" alt="Player overview" width="900">
+</p>
+<p align="center"><em>Player overview: rank, season stats, ranked sessions graph, recent seasons and match history.</em></p>
 
 ## Screenshots
 
-![Player overview](screenshots/profile-overview.png)
-*Player overview: rank, season stats, ranked sessions graph and recent seasons.*
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="screenshots/match-history.png" alt="Match history"><br>
+      <sub><b>Match history</b>: daily K/D, HS, KPM, best win streak and RP change.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <img src="screenshots/seasons.png" alt="Seasons"><br>
+      <sub><b>Seasons</b>: every ranked season, switchable between Flex, Solo / Duo and Legends.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="screenshots/encounters.png" alt="Encounters"><br>
+      <sub><b>Encounters</b>: most-met teammates and enemies, last 90 days or a chosen season.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <img src="screenshots/leaderboard.png" alt="Leaderboard"><br>
+      <sub><b>Leaderboard</b>: ranked top 100 for the current season.</sub>
+    </td>
+  </tr>
+</table>
 
-![Match history and platforms](screenshots/match-history.png)
-*Match history with averages, linked platforms and accounts, and the favorites list.*
+## Features
 
-![Seasons](screenshots/seasons.png)
-*Every ranked season the player has been active in, with the rank held that season.*
+- **Player lookup:** ranked overview for Flex, Solo / Duo and Legends, each with its own seasons history, a ranked sessions graph, and platform info
+- **Match history:** full lobby view with both teams, ranks, K/D/A and party markers, filters by queue, and a daily stats line with your best win streak
+- **Banned and Flagged tags** on matches that involve a banned player or someone on your suspects list
+- **Encounters** and a **ranked leaderboard** (top 100)
+- **Favorites** and **Suspects** lists, with a note, a suspected type and a ban status
+- **Pro tools**, built for actual pros and unlocked with Activate Pro in the footer: a report builder that follows the Pro report form (with several evidence links), and a clip tool that trims a video to a size you can upload
 
-![Encounters](screenshots/encounters.png)
-*Most-met teammates, with the last 90 days or a chosen season.*
+## Getting started
 
-![Leaderboard](screenshots/leaderboard.png)
-*Ranked leaderboard for the current season.*
+1. Get a Stats.CC API key from [stats.cc](https://stats.cc).
+2. Open the API key window in the app and enter it. The key is kept in Windows secure storage and is never shown again.
+3. Pick a platform, type a player name and search.
 
 ## How data is shown
 
-Every figure in the app is read from the Stats.CC API. The app footer credits Stats.CC with a link to stats.cc, and player pages link out to the player's stats.cc profile. The data is not resold or redistributed.
+Every figure in the app is read from the Stats.CC API. The app footer credits Stats.CC with a link to stats.cc, and player pages link to the player's stats.cc profile. The data is not resold or redistributed.
 
 ## Privacy
 
-The favorites and suspects lists are private. They are stored on your own computer and are never published or shared. The app only talks to the Stats.CC API, to stats.cc for profile links, to the image hosts for avatars and rank icons, and to Google Fonts (fonts.googleapis.com and fonts.gstatic.com) for the app's typefaces.
+Favorites, suspects and report notes are private. They are stored on your own computer and are never published or shared. The app only talks to the Stats.CC API, to stats.cc for profile links, to image hosts for avatars and rank icons, and to Google Fonts (fonts.googleapis.com and fonts.gstatic.com) for its typefaces.
 
-## Run it
+## Run from source
 
 Requires Node.js 18 or newer.
 
@@ -49,8 +70,6 @@ npm install
 npm start
 ```
 
-Open the API key window in the app and enter a Stats.CC API key. The key is stored with Windows secure storage and is never shown again.
-
 ## Build a Windows installer
 
 ```
@@ -58,6 +77,10 @@ npm run dist
 ```
 
 The installer and portable build are written to `dist/`.
+
+## Changes
+
+See [CHANGES.md](CHANGES.md).
 
 ## Credits
 
