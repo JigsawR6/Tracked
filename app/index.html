@@ -276,7 +276,7 @@ function pcStatsLink(btn,w){
   if(r&&r.url)window.open(r.url,"_blank");else toast("No Stats.CC profile found for that name")
  },function(e){delete btn.dataset.busy;btn.textContent=o;toast(updErr(e))})}
 function pcWatch(){
- var el=$("pcwatch"),P={uplay:"PC",psn:"PS",xbl:"Xbox"},T=["Watch","Suspicious","Clean"];
+ var el=$("pcwatch"),P={uplay:"PC",psn:"PS",xbl:"Xbox"};
  var addrow='<div class="wrow" style="margin-top:10px"><input type="text" id="pcwn" placeholder="Add a name by hand" style="flex:1 1 auto;width:auto;min-width:0"><button class="btn ghost sm wb" id="pcwa">Add</button></div>';
  var isMine=function(w){return typeof ME!=="undefined"&&ME&&ME.name&&ME.plat===w.platform&&String(w.name).toLowerCase()===String(ME.name).toLowerCase()};
  el.innerHTML=(state.watch.length?state.watch.map(function(w,i){return {w:w,i:i}}).sort(function(a,b){return (isMine(b.w)?1:0)-(isMine(a.w)?1:0)||a.i-b.i}).map(function(o){var w=o.w;
@@ -286,7 +286,6 @@ function pcWatch(){
  var go=function(w){if(w){$("pcname").value=w.name;$("pcplat").value=w.platform;pcSearch();window.scrollTo(0,0)}};
  $("pcwa").onclick=pcManual;$("pcwn").onkeydown=function(e){if(e.key==="Enter")pcManual()};
  el.querySelectorAll(".wcard").forEach(function(x){x.onclick=function(e){if(e.target.closest("button,a"))return;go(get(x.dataset.w))};x.onkeydown=function(e){if(e.key==="Enter"&&e.target===x)go(get(x.dataset.w))}});
-  el.querySelectorAll("[data-tag]").forEach(function(x){x.onclick=function(){var w=get(x.dataset.tag);if(w){w.tag=T[(T.indexOf(w.tag)+1)%3];save();pcWatch()}}});
  el.querySelectorAll("[data-statscc]").forEach(function(x){x.onclick=function(e){e.stopPropagation();pcStatsLink(x,get(x.dataset.statscc))}});
  el.querySelectorAll("[data-rm]").forEach(function(x){x.onclick=function(){vtwo(x,"Confirm remove",function(){state.watch=state.watch.filter(function(y){return y.id!==x.dataset.rm});save();pcWatch()})}})}
 function pcAdd(name,plat){
@@ -591,7 +590,7 @@ $("pckin").onkeydown=function(e){if(e.key==="Enter")$("pcksave").click()};
 if($("pckdebug"))$("pckdebug").onclick=function(){var f=window.jtApp.tracker.debugDump;if(!f){toast("This needs the latest installer");return}f().then(function(r){toast("Saved tracked-debug.json to your Desktop")},function(e){toast(updErr(e))})};
 $("pckeyclose").onclick=pcKeyClose;
 $("mhov").onclick=function(e){if(e.target.id==="mhov")mhClose()};
-document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("mhov").classList.contains("hidden"))mhClose()});
+document.addEventListener("keydown",function(e){if(e.key!=="Escape")return;if(!$("mhov").classList.contains("hidden"))mhClose();else if(!$("pckey").classList.contains("hidden"))pcKeyClose()});
 $("pckey").onclick=function(e){if(e.target.id==="pckey")pcKeyClose()};
 $("pcgo").onclick=pcSearch;$("pcname").onkeydown=function(e){if(e.key==="Enter")pcSearch()};
 
@@ -624,7 +623,6 @@ accDraw();
 function themeLabel(){var t=document.documentElement.getAttribute("data-theme");$("theme").textContent=t==="dark"?"☀":"☾"}
 $("theme").onclick=function(){var t=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";document.documentElement.setAttribute("data-theme",t);try{localStorage.setItem("r6t-theme",t)}catch(e){}themeLabel()};
 
-function updErr2(e){return updErr(e)}
 function doUpdate(){
  if(!window.jtApp){toast("Updates work in the desktop app");return}
  window.jtApp.update().then(function(r){if(r&&r.canceled)return;toast("Update installed. Reloading…")},function(e){toast("Update failed: "+updErr(e))})}
@@ -688,12 +686,11 @@ function pcMeWire(){
    var had=state.watch.some(function(w){return w.platform===r.platform&&String(w.name).toLowerCase()===String(r.name).toLowerCase()});
    if(!had){state.watch.push({id:uid("w"),name:r.name,platform:r.platform,tag:"Watch",note:"",added:Date.now()});save()}
    pcWatch();toast(had?"Saved as your profile":"Saved as your profile and added to favorites");pcDraw()})}}
-var SUST=["","Closet cheater","Rage hacker","Smurf","Boosted","Other"],SUSR=["","Aimbot","Wallhack / ESP","Spinbot","Triggerbot","No recoil / macro","Boosting / smurfing","Other"],SUSS=["Suspected","Reported","Banned","Cleared"],SUSC={Suspected:"#ff9f0a",Reported:"#0a84ff",Banned:"#ff5648",Cleared:"#30d158"},SUSF="All";
+var SUST=["","Closet cheater","Rage hacker","Smurf","Boosted","Other"];
 function sFind(name,plat,pid){var n=String(name||"").toLowerCase();return (state.suspects||[]).filter(function(x){return (pid&&x.profileId&&x.profileId===pid)||(x.name.toLowerCase()===n&&(!plat||!x.platform||x.platform===plat))})[0]}
 function susBtn(r){if(isMe(r))return "";var on=!!sFind(r.name,r.platform,r.statsId);return '<button class="btn ghost sm" id="pcsus" title="'+(on?"Open your suspects list":"Add this player to your suspects list")+'">'+(on?"✓ On suspects list":"Add to suspects")+'</button>'}
-function susCount(){var n=state.suspects.length,b=$("susn");if(!b)return;b.textContent=n;b.classList.toggle("hidden",!n)}
 function susAdd(o){if(sFind(o.name,o.platform,o.profileId)){toast("Already on your suspects list");return}
- state.suspects.unshift({id:uid("s"),name:o.name,platform:o.platform||"uplay",status:"Not banned",reason:"",evidence:"",note:o.note||"",added:Date.now(),lastActive:o.lastActive||0,profileId:o.profileId||"",ubiId:o.ubiId||""});save();susCount();toast("Added to suspects")}
+ state.suspects.unshift({id:uid("s"),name:o.name,platform:o.platform||"uplay",status:"Not banned",reason:"",evidence:"",note:o.note||"",added:Date.now(),lastActive:o.lastActive||0,profileId:o.profileId||"",ubiId:o.ubiId||""});save();toast("Added to suspects")}
 function susLast(r){var t=0,c=r.statsId&&MHS&&MHS.get(r.statsId);
  if(c&&c.list&&c.list[0]){var d=Date.parse(c.list[0].endedAt||c.list[0].startedAt);if(d)t=Math.max(t,d)}
  var h=r.history;if(h&&h.length){var e=h[h.length-1];var d2=Date.parse(e&&e.t);if(d2)t=Math.max(t,d2)}
@@ -719,8 +716,9 @@ function susReport(x){
  a.oninput=e.oninput=n.oninput=upd;upd();
  $("srcopy").onclick=function(){pcCopyText(t.textContent,function(ok){toast(ok===false?"Couldn’t copy":"Report copied")})}}
 function susDraw(){
- susCount();var el=$("suslist"),P={uplay:"PC",psn:"PlayStation",xbl:"Xbox"},all=state.suspects;
- all.forEach(function(x){if(x.status!=="Banned")x.status="Not banned"});
+ var el=$("suslist"),P={uplay:"PC",psn:"PlayStation",xbl:"Xbox"},all=state.suspects;
+ /* The list shows two states (Banned / Not banned). Older saved statuses such as "Suspected"
+    or "Reported" display as Not banned but are kept as saved until you change them. */
  var head='<div class="surow suhd"><span>Name</span><span>Platform</span><span>Last active</span><span>Type</span><span>Status</span><span></span><span></span></div>';
  var rows=all.map(function(x){var id=esc(x.id),bn=x.status==="Banned";
   return '<div class="surow" data-s="'+id+'"><a href="#" class="susname" data-sgo="'+id+'" title="Look up this player">'+esc(x.name)+'</a><span class="note">'+(P[x.platform]||"")+'</span><span class="note" title="'+(x.lastActive?esc(new Date(x.lastActive).toLocaleString()):"Opens fill this in once the player has been looked up")+'">'+(x.lastActive?esc(pcAgo(new Date(x.lastActive).toISOString())):"-")+'</span><select data-stype="'+id+'">'+SUST.map(function(t){return '<option value="'+esc(t)+'"'+((x.type===t||(t==="Other"&&x.type==="Booster"))?" selected":"")+'>'+(t||"Type…")+'</option>'}).join("")+'</select><select data-sst="'+id+'" style="color:'+(bn?"#ff5648":"inherit")+'"><option'+(bn?"":" selected")+'>Not banned</option><option'+(bn?" selected":"")+'>Banned</option></select><button class="btn ghost sm" data-srep="'+id+'">Report</button><button class="btn ghost sm del wb" data-srm="'+id+'">Remove</button></div>'}).join("");
