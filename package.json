@@ -1,6 +1,6 @@
 {
   "name": "tracked",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "description": "Tracked: Rainbow Six Siege player lookup, favorites and suspects, powered by stats.cc.",
   "main": "main.js",
   "author": "Jigsaw",
@@ -37,7 +37,13 @@
     },
     "directories": {
       "output": "dist"
-    }
+    },
+    "asarUnpack": [
+      "node_modules/@ffmpeg-installer/**"
+    ]
+  },
+  "dependencies": {
+    "@ffmpeg-installer/ffmpeg": "^1.1.0"
   },
   "devDependencies": {
     "electron": "^33.2.0",

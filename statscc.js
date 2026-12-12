@@ -157,6 +157,28 @@ module.exports = function registerStatsCC({ handle, app, net, fs, path, safeStor
     return t;
   }
   const pct = (a, b) => b > 0 ? (100 * a / b) : null;
+  // Playlist slugs: Flex is the ranked playlist, Solo/Duo and Legend Division have their own.
+  function soloPlaylist(cfg) {
+    const l = Object.keys(cfg.playlists || {});
+    return l.includes('ranked-solo') ? 'ranked-solo' : (l.find((p) => /solo/i.test(p + ' ' + ((cfg.playlists[p] || {}).display || ''))) || 'ranked-solo');
+  }
+  function legendPlaylist(cfg) {
+    const l = Object.keys(cfg.playlists || {});
+    return l.includes('legend-division') ? 'legend-division' : (l.find((p) => /legend/i.test(p + ' ' + ((cfg.playlists[p] || {}).display || ''))) || 'legend-division');
+  }
+  // How a match's queue is named in the match list and lobby view.
+  function plLabel(cfg, slug, fallback) {
+    const k = (cfg.constants && cfg.constants.slugs) || {};
+    if (!slug) return fallback;
+    if (slug === (k.ranked_playlist || 'ranked')) return 'Ranked - Flex';
+    if (slug === soloPlaylist(cfg)) return 'Ranked - Solo / Duo';
+    if (slug === legendPlaylist(cfg) || /legend/i.test(slug)) return 'Legends';
+    // Older seasons use other playlist keys and names, so fall back to the name itself.
+    const t = String(slug) + ' ' + String(fallback || '');
+    if (/legend/i.test(t)) return 'Legends';
+    if (/\branked\b/i.test(t)) return /solo|duo/i.test(t) ? 'Ranked - Solo / Duo' : 'Ranked - Flex';
+    return fallback;
+  }
 
   handle('tracker:lookup', async (name, platform) => {
     name = String(name || '').trim();
@@ -170,7 +192,7 @@ module.exports = function registerStatsCC({ handle, app, net, fs, path, safeStor
     const b = r.body, k = (cfg.constants && cfg.constants.slugs) || {};
     const cur = k.current_season, curInfo = seasonInfo(cfg, cur);
     const flexPl = k.ranked_playlist || 'ranked';
-    const soloPl = Object.keys(cfg.playlists || {}).find((p) => /solo/i.test(p + ' ' + ((cfg.playlists[p] || {}).display || ''))) || 'ranked-solo';
+    const soloPl = soloPlaylist(cfg), legendPl = legendPlaylist(cfg);
 
     const out = { found: true, provider: 'statscc', name: b.username || name, platform: plat, boards: [], seasons: [], history: [] };
     out.level = b.level;
@@ -203,16 +225,47 @@ module.exports = function registerStatsCC({ handle, app, net, fs, path, safeStor
     board('ranked', 'Ranked Flex', (b.ranked_season_records || {})[cur], flexPl);
     board('ranked_solo', 'Ranked Solo/Duo', (b.ranked_solo_season_records || {})[cur], soloPl);
 
-    for (const [slug, rec] of Object.entries(b.ranked_season_records || {})) {
-      if (!rec) continue;
-      const si = seasonInfo(cfg, slug), t = modeTotals(cfg, b.season_mode_records, slug, flexPl);
-      out.seasons.push({
+    // One row per season the player has a record in. Flex, Solo/Duo and Legend Division each keep their own list.
+    const seasonRows = (map, pl) => {
+      const rows = [];
+      for (const [slug, rec] of Object.entries(map || {})) {
+        if (!rec) continue;
+        const si = seasonInfo(cfg, slug), t = modeTotals(cfg, b.season_mode_records, slug, pl);
+        rows.push({
+          season: si.num, slug, name: si.name, short: si.short,
+          rankSlug: rslug(cfg, rec.rank), maxSlug: rslug(cfg, rec.max_rank), rankPS: pslug(cfg, rec.rank), maxPS: pslug(cfg, rec.max_rank), rank: rankDisplay(cfg, rec.rank), maxRank: rankDisplay(cfg, rec.max_rank), rankPos: Number.isInteger(rec.rank_position) ? rec.rank_position : null, maxPos: Number.isInteger(rec.max_rank_position) ? rec.max_rank_position : null, rp: rec.rank_points, maxRp: rec.max_rank_points,
+          kd: t.any ? (t.deaths ? t.kills / t.deaths : t.kills) : null, matches: t.any ? t.matches : null,
+          winPct: t.any ? pct(t.wins, t.wins + t.losses) : null, timeMs: null
+        });
+      }
+      return rows;
+    };
+    out.seasons = seasonRows(b.ranked_season_records, flexPl);
+    out.seasonsSolo = seasonRows(b.ranked_solo_season_records, soloPl);
+
+    // Legend Division: one rank for everyone, ranked by position on a region leaderboard.
+    const regionName = (slug) => (slug && (cfg.regions || {})[slug] && (cfg.regions[slug].display || slug.toUpperCase())) || (slug ? String(slug).toUpperCase() : '');
+    const legendRow = (slug, rec, t) => {
+      const si = seasonInfo(cfg, slug);
+      return {
         season: si.num, slug, name: si.name, short: si.short,
-        rankSlug: rslug(cfg, rec.rank), maxSlug: rslug(cfg, rec.max_rank), rankPS: pslug(cfg, rec.rank), maxPS: pslug(cfg, rec.max_rank), rank: rankDisplay(cfg, rec.rank), maxRank: rankDisplay(cfg, rec.max_rank), rankPos: Number.isInteger(rec.rank_position) ? rec.rank_position : null, maxPos: Number.isInteger(rec.max_rank_position) ? rec.max_rank_position : null, rp: rec.rank_points, maxRp: rec.max_rank_points,
+        rank: 'Legend', maxRank: 'Legend', rankSlug: rslug(cfg, rec.rank) || 'legend-division', maxSlug: rslug(cfg, rec.max_rank) || 'legend-division', rankPS: '', maxPS: '', rankPos: null, maxPos: null,
+        rp: typeof rec.rank_points === 'number' ? rec.rank_points : null, maxRp: typeof rec.max_rank_points === 'number' ? rec.max_rank_points : null,
+        pos: Number.isInteger(rec.position) ? rec.position : null, maxPosLb: Number.isInteger(rec.max_position) ? rec.max_position : null, region: regionName(rec.region),
         kd: t.any ? (t.deaths ? t.kills / t.deaths : t.kills) : null, matches: t.any ? t.matches : null,
         winPct: t.any ? pct(t.wins, t.wins + t.losses) : null, timeMs: null
-      });
+      };
+    };
+    out.seasonsLegend = [];
+    for (const [slug, rec] of Object.entries(b.legend_season_records || {})) {
+      if (rec && typeof rec === 'object') out.seasonsLegend.push(legendRow(slug, rec, modeTotals(cfg, b.season_mode_records, slug, legendPl)));
     }
+    // Only the current season's Legend record; earlier seasons are listed on the Seasons tab.
+    const lc = (b.legend_season_records || {})[cur];
+    out.legend = lc && typeof lc === 'object' ? Object.assign(legendRow(cur, lc, modeTotals(cfg, b.season_mode_records, cur, legendPl)), (() => {
+      const t = modeTotals(cfg, b.season_mode_records, cur, legendPl);
+      return { kills: t.kills, deaths: t.deaths, wins: t.wins, losses: t.losses, abandons: t.abandons, hsPct: pct(t.headshots, t.kills) };
+    })()) : null;
     out.names = (Array.isArray(b.username_history) ? b.username_history : []).slice(0, 30)
       .filter((x) => x && typeof x.username === 'string').map((x) => ({ name: x.username, at: x.created_at || '' }));
 
@@ -255,9 +308,11 @@ module.exports = function registerStatsCC({ handle, app, net, fs, path, safeStor
       teamKills: num(x.team_kills), trades: num(x.trades), survivals: num(x.round_survivals)
     };
   }
+  function isRankedPl(cfg, slug, name) { const l = plLabel(cfg, slug, name || ''); return !!slug && (l === 'Legends' || /^Ranked - /.test(l)); }
   function matchHead(cfg, m) {
     return {
-      id: m.id, map: disp(cfg.maps, m.map), mode: disp(cfg.modes, m.mode), playlist: disp(cfg.playlists, m.playlist), playlistSlug: m.playlist || '',
+      id: m.id, map: disp(cfg.maps, m.map), mode: disp(cfg.modes, m.mode), playlist: plLabel(cfg, m.playlist, disp(cfg.playlists, m.playlist)), playlistSlug: m.playlist || '', ranked: isRankedPl(cfg, m.playlist, disp(cfg.playlists, m.playlist)),
+      voided: !!m.end_reason && m.end_reason === ((((cfg.constants || {}).slugs || {}).voided_end_game_reason) || 'invalid'),
       startedAt: m.started_at || '', endedAt: m.ended_at || '', scores: Array.isArray(m.scores) ? m.scores.map(num) : [],
       endReason: disp(cfg.end_game_reasons, m.end_reason), datacenter: disp(cfg.datacenters, m.datacenter)
     };
@@ -274,10 +329,12 @@ module.exports = function registerStatsCC({ handle, app, net, fs, path, safeStor
     const matches = r.body.filter((m) => m && typeof m.id === 'string').map((m) => {
       const sum = m.player_summary || {}, o = outcomeOf(cfg, sum, m.scores), sc = Array.isArray(m.scores) ? m.scores.map(num) : [];
       const t = sum.team === 0 || sum.team === 1 ? sum.team : 0;
-      const sess = m.ranked_session || m.ranked_solo_session || null;
+      const sess = m.ranked_session || m.ranked_solo_session || null, lsess = m.legend_session || null;
       return Object.assign(matchHead(cfg, m), {
         result: o.res, resultLabel: o.label, team: t, myScore: sc[t] != null ? sc[t] : null, theirScore: sc[1 - t] != null ? sc[1 - t] : null,
-        stats: playerStats(sum), rank: sess ? rankDisplay(cfg, sess.rank) : ''
+        rpDelta: sess && typeof sess.rank_points_delta === 'number' ? sess.rank_points_delta : (lsess && typeof lsess.rank_points_delta === 'number' ? lsess.rank_points_delta : null),
+        rpAfter: sess && typeof sess.rank_points === 'number' && sess.rank_points > 0 ? sess.rank_points : (lsess && typeof lsess.rank_points === 'number' && lsess.rank_points > 0 ? lsess.rank_points : null),
+        stats: playerStats(sum), rank: sess ? rankDisplay(cfg, sess.rank) : (lsess && typeof lsess.rank_points === 'number' && lsess.rank_points > 0 ? lsess.rank_points.toLocaleString('en-US') + ' RP' : '')
       });
     });
     return { matches, more: r.body.length >= n, usage: usage() };

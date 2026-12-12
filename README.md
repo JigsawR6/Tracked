@@ -1,18 +1,19 @@
 # Tracked
 
-A Windows desktop app for looking up Rainbow Six Siege players, keeping private favorites and suspects lists, and preparing cheater reports for Ubisoft.
+A Windows desktop app for looking up Rainbow Six Siege players, and keeping private favorites and suspects lists.
 
 Player data comes from the [Stats.CC](https://stats.cc) API.
 
 ## Features
 
-- Player lookup with ranked overview, seasons history and platform info
-- Match history with a full lobby view (both teams, ranks, K/D/A, party markers)
+- Player lookup with a ranked overview for Solo / Duo, Flex and Legend Division, a seasons history for each, and platform info
+- Match history with a full lobby view (both teams, ranks, K/D/A, party markers), each match labelled Ranked - Flex, Ranked - Solo / Duo or Legends, and K/D, HS and KPM averages for each day
 - Encounters: most-met teammates and enemies, for the last 90 days or a chosen season
 - Ranked leaderboard (top 100)
 - Favorites list
 - Suspects list with a note, a suspected type and a ban status
-- Report template for Ubisoft's official report process, filled in with the match ID and the player's stats.cc profile link
+- Match history filters by queue, with Banned and Flagged tags on matches that involve a banned player or one on your suspects list
+- Pro tools, built for actual pros and unlocked with Activate Pro in the footer: a report builder that follows the Pro report form, and a clip tool that trims a video to a size you can upload
 
 ## Screenshots
 

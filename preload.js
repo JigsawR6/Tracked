@@ -1,5 +1,5 @@
 // Gives the page a small ipc helper, scoped to only the channels this app uses.
-const { contextBridge, ipcRenderer } = require('electron');
+const { contextBridge, ipcRenderer, webUtils } = require('electron');
 
 const call = async (channel, ...args) => {
   const r = await ipcRenderer.invoke(channel, ...args);
@@ -28,5 +28,16 @@ contextBridge.exposeInMainWorld('jtApp', {
   me: {
     get: () => call('me:get'),
     set: (json) => call('me:set', json)
+  },
+  pro: {
+    status: () => call('pro:status'),
+    activate: (code) => call('pro:activate', code)
+  },
+  clip: {
+    pick: () => call('clip:pick'),
+    cut: (o) => call('clip:cut', o),
+    reveal: (p) => call('clip:reveal', p),
+    load: (p) => call('clip:load', p),
+    pathFor: (f) => { try { return webUtils.getPathForFile(f); } catch (e) { return ''; } }
   },
   });
