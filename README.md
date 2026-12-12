@@ -37,7 +37,7 @@ Every figure in the app is read from the Stats.CC API. The app footer credits St
 
 ## Privacy
 
-The favorites and suspects lists are private. They are stored on your own computer and are never published or shared. The app only talks to the Stats.CC API, to stats.cc for profile links, and to the image hosts for avatars and rank icons.
+The favorites and suspects lists are private. They are stored on your own computer and are never published or shared. The app only talks to the Stats.CC API, to stats.cc for profile links, to the image hosts for avatars and rank icons, and to Google Fonts (fonts.googleapis.com and fonts.gstatic.com) for the app's typefaces.
 
 ## Run it
 

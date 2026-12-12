@@ -2,16 +2,17 @@ const { app, BrowserWindow, ipcMain, dialog, shell, safeStorage, net } = require
 const path = require('path');
 const fs = require('fs');
 
-// Edition. This source builds Tracked Pro. build/make-public.js turns it into the public
-// Tracked build by deleting every Pro-only block and switching on the public-only blocks
-// (see the markers below). Each edition keeps its own data folder.
+// Edition. This is the public Tracked build. The edition name is checked against an update's
+// <meta name="tracked-edition"> tag, and each edition keeps its own data folder.
 const EDITION = 'public';
 const EDITION_NAME = 'Tracked';
 const EDITION_ID = 'com.jigsaw.tracked';
 const DATA_DIR = 'Tracked-Public';
 app.setPath('userData', path.join(app.getPath('appData'), DATA_DIR));
 
-if (!app.requestSingleInstanceLock()) { app.quit(); }
+// app.quit() is not instant, so a second copy must also skip opening its window below.
+const isPrimary = app.requestSingleInstanceLock();
+if (!isPrimary) app.quit();
 
 let win = null;
 
@@ -48,12 +49,12 @@ function createWindow() {
     if (/^https:\/\//i.test(url)) shell.openExternal(url);
     return { action: 'deny' };
   });
-  // The app never navigates away from its own page.
+  // The app never navigates away from its own page, not even to another local file (a file
+  // dropped on the window would otherwise open with the app's bridge). Its own reloads use
+  // loadFile, which this event does not block.
   win.webContents.on('will-navigate', (e, url) => {
-    if (!url.startsWith('file://')) {
-      e.preventDefault();
-      if (/^https:\/\//i.test(url)) shell.openExternal(url);
-    }
+    e.preventDefault();
+    if (/^https:\/\//i.test(url)) shell.openExternal(url);
   });
   win.on('page-title-updated', (e) => e.preventDefault());
 }
@@ -62,6 +63,7 @@ app.on('second-instance', () => {
   if (win) { if (win.isMinimized()) win.restore(); win.focus(); }
 });
 app.whenReady().then(() => {
+  if (!isPrimary) return;
   app.setAppUserModelId(EDITION_ID);
   createWindow();
 });

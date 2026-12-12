@@ -21,28 +21,40 @@ module.exports = function registerStatsCC({ handle, app, net, fs, path, safeStor
     } catch (e) { return null; }
   }
 
-  async function sccGet(p, key, retried) {
+  // Every request waits its turn in one queue, so calls made at the same moment are still
+  // spaced out instead of all reading the same lastAt and firing together.
+  let queue = Promise.resolve();
+  function sccGet(p, key) {
+    const run = queue.then(() => sccSend(p, key, false));
+    queue = run.catch(() => {});
+    return run;
+  }
+
+  // Sends one request (plus at most one retry). Only call it through sccGet.
+  async function sccSend(p, key, retried) {
     const wait = lastAt + 1250 - Date.now();
     if (wait > 0) await new Promise((r) => setTimeout(r, wait));
     lastAt = Date.now();
     const ctl = new AbortController();
+    // The timeout covers reading the reply too, not only the response headers.
     const t = setTimeout(() => ctl.abort(), 20000);
-    let r;
+    let r, body = null;
     try {
-      r = await net.fetch(API + p, { headers: { 'x-api-key': key, Accept: 'application/json', 'User-Agent': 'Tracked/' + app.getVersion() + ' (desktop)' }, signal: ctl.signal });
-    } catch (e) { throw new Error('EIO: Could not reach Stats.CC'); } finally { clearTimeout(t); }
+      try {
+        r = await net.fetch(API + p, { headers: { 'x-api-key': key, Accept: 'application/json', 'User-Agent': 'Tracked/' + app.getVersion() + ' (desktop)' }, signal: ctl.signal });
+      } catch (e) { throw new Error('EIO: Could not reach Stats.CC'); }
+      try { body = await r.json(); } catch (e) { body = null; }
+    } finally { clearTimeout(t); }
     const h = (n) => r.headers && r.headers.get ? r.headers.get(n) : null;
     if (h('x-quota-limit') != null) quota = { limit: +h('x-quota-limit'), remaining: +h('x-quota-remaining'), resetAt: +h('x-quota-reset') * 1000 };
-    let body = null;
-    try { body = await r.json(); } catch (e) { body = null; }
     // A server error on their side is often brief: try once more before giving up.
-    if ([500, 502, 503].includes(r.status) && !retried) return sccGet(p, key, true);
+    if ([500, 502, 503].includes(r.status) && !retried) return sccSend(p, key, true);
     // Rate-limited (not out of quota): wait as long as they ask, up to 5 s, then try once more.
     if (r.status === 429 && body && body.kind === 'rate_limited' && !retried) {
       const ra = Math.min(5000, Math.max(1500, (+h('retry-after') || 0) * 1000));
       await new Promise((res) => setTimeout(res, ra));
       lastAt = 0;
-      return sccGet(p, key, true);
+      return sccSend(p, key, true);
     }
     return { status: r.status, body, retryAfter: h('retry-after'), requestId: (body && body.request_id) || h('x-request-id') || '' };
   }
