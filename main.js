@@ -25,7 +25,8 @@ const overrideDir = () => path.join(app.getPath('userData'), 'app-override');
 const previousDir = () => path.join(app.getPath('userData'), 'app-previous');
 function pagePath() {
   const o = path.join(overrideDir(), 'index.html');
-  return fs.existsSync(o) ? o : path.join(__dirname, 'app', 'index.html');
+  // The public edition has no page updates, so an old installed page must never hide the bundled one.
+  return EDITION !== 'public' && fs.existsSync(o) ? o : path.join(__dirname, 'app', 'index.html');
 }
 
 function createWindow() {
@@ -169,9 +170,9 @@ handle('app:reset', async () => {
 require('./statscc')({ handle, app, net, fs, path, safeStorage });
 
 
-// Pro tools (the report builder) unlock with an activation. Dev is always unlocked.
-// For now, typing the trial word in "Activate Pro" starts a 7-day trial, once per install.
-const PRO_TRIAL_WORD = 'pro', PRO_TRIAL_DAYS = 7;
+// Pro tools (the Pro report form and the clip tool). Dev is always unlocked.
+// For testing, the Pro button in the footer offers a 3-day trial, once per install. There is no activation code.
+const PRO_TRIAL_DAYS = 3;
 const licFile = () => path.join(app.getPath('userData'), 'pro-license.json');
 function readLicense() {
   try { const o = JSON.parse(fs.readFileSync(licFile(), 'utf8')); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; }
@@ -184,9 +185,8 @@ function proState() {
   return { edition: EDITION, active: now >= start && now < end, mode: 'trial', used: true, started: start, ends: end, daysLeft: Math.max(0, Math.ceil((end - now) / 864e5)) };
 }
 handle('pro:status', async () => proState());
-handle('pro:activate', async (code) => {
+handle('pro:activate', async () => {
   if (EDITION === 'dev') return proState();
-  if (String(code || '').trim().toLowerCase() !== PRO_TRIAL_WORD) throw Object.assign(new Error('that code isn’t valid'), { code: 'EINVAL' });
   const cur = proState();
   if (cur.used) {
     if (cur.active) return cur;
@@ -196,16 +196,14 @@ handle('pro:activate', async (code) => {
   return proState();
 });
 
-// Clip tool (Pro). The video engine (ffmpeg) comes from the @ffmpeg-installer/ffmpeg package.
+// Clip tool (everyone in the reputation.gg report; the Manual form is Pro). The video engine (ffmpeg) comes from the @ffmpeg-installer/ffmpeg package.
 // The page never passes a file path: the file is chosen in a dialog here, and only that file is cut.
 // ffmpeg is started with an argument list and no shell, so file names can't run commands.
 let clipSrc = null, clipOut = null;
 function ffmpegPath() {
   try { return require('@ffmpeg-installer/ffmpeg').path.replace(/app\.asar([\\/])/, 'app.asar.unpacked$1'); } catch (e) { return null; }
 }
-function needPro() { if (!proState().active) throw Object.assign(new Error('the clip tool is part of Pro'), { code: 'EINVAL' }); }
 handle('clip:pick', async () => {
-  needPro();
   const r = await dialog.showOpenDialog(win, { title: 'Choose a video', properties: ['openFile'], filters: [{ name: 'Video', extensions: ['mp4', 'mov', 'mkv', 'webm', 'avi', 'm4v'] }] });
   if (r.canceled || !r.filePaths[0]) return null;
   clipSrc = r.filePaths[0];
@@ -227,7 +225,6 @@ function mp4Complete(file) {
 }
 const VIDEXT = ['.mp4', '.mov', '.mkv', '.webm', '.avi', '.m4v'];
 handle('clip:load', async (p) => {
-  needPro();
   p = String(p || '');
   if (!path.isAbsolute(p) || !VIDEXT.includes(path.extname(p).toLowerCase())) throw Object.assign(new Error('that is not a video file'), { code: 'EINVAL' });
   let st; try { st = fs.statSync(p); } catch (e) {}
@@ -236,7 +233,6 @@ handle('clip:load', async (p) => {
   return { name: path.basename(p), size: st.size, url: pathToFileURL(p).href };
 });
 handle('clip:cut', async (o) => {
-  needPro();
   if (!clipSrc) throw Object.assign(new Error('choose a video first'), { code: 'EINVAL' });
   const start = Number(o && o.start), end = Number(o && o.end), exact = !!(o && o.exact);
   const mute = !!(o && o.mute);

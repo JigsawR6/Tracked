@@ -133,6 +133,21 @@ input[type=search],input[type=text],input[type=password],select,textarea{width:1
 #pckey,#prokey{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:50}
 #pckey .row,#prokey .row{justify-content:center}
 #pckey input,#prokey input{text-align:center}
+#pckey .modal{width:min(480px,92vw);padding:30px 34px 26px}
+#pckey .modal h3{margin:0 0 14px}
+#pckey .note{line-height:1.55;margin:0 0 22px}
+#pckey .kform{display:flex;gap:10px;margin:0 0 4px}
+#pckey .kform input{flex:1 1 auto;min-width:0;padding:11px 12px}
+#pckey .kform .btn{flex:none;padding:11px 20px}
+#pckey .krow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0}
+#pckey .krow.one{grid-template-columns:1fr}
+#pckey .krow .btn{width:100%;padding:11px 12px}
+#pckey .ktool{display:block;margin:14px auto 0;background:none;border:0;color:var(--mute);font-size:12.5px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#pckey .ktool:hover{color:var(--ink)}
+#pckey .ksec .note{margin:0;line-height:inherit}
+#pckey .modal h3.ksec{margin:32px 0 14px;padding-top:28px;border-top:1px solid var(--line)}
+#pckey .kfoot{margin-top:26px;padding-top:20px;border-top:1px solid var(--line)}
+#pckey .kfoot .btn{min-width:120px;padding:9px 18px}
 .modal{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:24px 28px;width:min(420px,90vw);text-align:center}
 .modal h3{margin:0 0 14px;letter-spacing:.14em;text-transform:uppercase;font:600 12px "DM Sans",sans-serif;color:var(--mute)}
 .pceye{position:relative;display:inline-block;margin-left:10px;vertical-align:middle;cursor:help;color:var(--muted,#8fa89a);line-height:0}
@@ -159,7 +174,7 @@ input[type=search],input[type=text],input[type=password],select,textarea{width:1
 .clipbox .cres{margin-top:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .clipbox .cgo{flex:none}
 .rtags{display:flex;flex-wrap:wrap;gap:6px 16px;margin:6px 0 12px}.rtag{display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer}.rtag input{accent-color:var(--acc);width:15px;height:15px;margin:0}
-.surow.rp{grid-template-columns:minmax(110px,1.3fr) 76px 84px 150px 128px 170px 68px 80px;gap:10px}#sus .tgate{width:min(1060px,100%)}.surow.rp select{text-overflow:ellipsis}@media (max-width:1120px){.surow.rp{grid-template-columns:minmax(100px,1.3fr) 150px 128px 170px 68px 80px}.surow.rp>:nth-child(2),.surow.rp>:nth-child(3){display:none}}
+.surow.rp{grid-template-columns:minmax(110px,1.3fr) 76px 84px 150px 170px 128px 62px 80px;gap:10px}.surow.rp.pr{grid-template-columns:minmax(110px,1.3fr) 76px 84px 150px 170px 128px 130px 80px}.surow .rbtns{display:flex;gap:6px;justify-self:end}#sus .tgate{width:min(1060px,100%)}.surow.rp select{text-overflow:ellipsis}@media (max-width:1120px){.surow.rp{grid-template-columns:minmax(100px,1.3fr) 150px 170px 128px 62px 80px}.surow.rp.pr{grid-template-columns:minmax(100px,1.3fr) 150px 170px 128px 130px 80px}.surow.rp>:nth-child(2),.surow.rp>:nth-child(3){display:none}}
 .pctag{display:inline-block;font-size:10px;letter-spacing:.1em;padding:2px 6px;border:1px solid var(--line);color:var(--acc);font-weight:700}
 .pcwrap{display:grid;grid-template-columns:310px minmax(0,1fr);gap:16px;align-items:stretch}
 .pcleft,.pcright{display:flex;flex-direction:column;gap:16px;min-width:0}
@@ -219,7 +234,7 @@ body{zoom:.92}
 </header>
 <nav class="toptabs" role="tablist" aria-label="Sections">
   <button class="navtab" id="navtracker" data-nav="tracker" role="tab" aria-selected="true">Tracker</button>
-  <button class="navtab" id="navsus" data-nav="suspects" role="tab" aria-selected="false">Suspects</button>
+  <button class="navtab" id="navsus" data-nav="suspects" role="tab" aria-selected="false">Reports</button>
   <button class="navtab" id="navlb" data-nav="leaderboards" role="tab" aria-selected="false">Leaderboards</button>
 </nav>
 <main>
@@ -235,8 +250,8 @@ body{zoom:.92}
   </section>
   <section id="sus" class="hidden">
     <div class="tgate">
-      <h2 id="sush">SUSPECTS</h2>
-      <p class="note" id="susp" style="text-align:center;margin:0 0 16px">Your own personal suspect list.</p>
+      <h2 id="sush">REPORTS</h2>
+      <p class="note" id="susp" style="text-align:center;margin:0 0 16px">Your own personal suspect list and report builder.</p>
       <div id="suslist"></div>
     </div>
   </section>
@@ -250,9 +265,9 @@ body{zoom:.92}
 <div id="mhov" class="hidden"><div class="mhbox" id="mhbox" role="dialog" aria-modal="true"></div></div>
 <div id="prokey" class="hidden">
   <div class="modal">
-    <h3>Activate Pro</h3>
+    <h3>Pro</h3>
     <p class="note" id="pros"></p>
-    <div class="row" id="proform"><input type="text" id="proin" placeholder="Activation code" autocomplete="off" style="flex:1 1 260px;width:auto"><button class="btn ghost" id="prosave">Activate</button></div>
+    <div class="row" id="proform"><button class="btn" id="prosave">Start 3-day trial</button></div>
     <div class="row" style="justify-content:center;margin-top:18px"><button class="btn ghost sm" id="proclose">Close</button></div>
   </div>
 </div>
@@ -260,12 +275,12 @@ body{zoom:.92}
   <div class="modal">
     <h3>Stats.CC API key</h3>
     <p class="note" id="pcks"></p>
-    <div class="row" id="pckform"><input type="password" id="pckin" placeholder="API key" autocomplete="off" style="flex:1 1 260px;width:auto"><button class="btn ghost" id="pcksave">Save key</button></div>
-    <div class="row hidden" id="pcksaved"><button class="btn ghost sm" id="pckusage">Check calls left</button><button class="btn ghost sm" id="pckclear">Remove saved key</button><button class="btn ghost sm" id="pckdebug" title="Saves the last search's Stats.CC reply to your Desktop as tracked-debug.json (no key inside)">Save debug file</button></div>
-    <div class="row" style="justify-content:center;margin-top:18px"><button class="btn ghost sm" id="pckeyclose">Close</button></div>
+    <div class="kform" id="pckform"><input type="password" id="pckin" placeholder="API key" autocomplete="off"><button class="btn" id="pcksave">Save key</button></div>
+    <div class="hidden" id="pcksaved"><div class="krow"><button class="btn ghost" id="pckusage">Check calls left</button><button class="btn ghost" id="pckclear">Remove saved key</button></div><button class="ktool" id="pckdebug" title="Saves the last search's Stats.CC reply to your Desktop as tracked-debug.json (no key inside)">Save debug file</button></div>
+    <div class="kfoot"><button class="btn ghost" id="pckeyclose">Close</button></div>
   </div>
 </div>
-<footer><span><span class="note" style="font-size:12px">Player data from <a href="https://stats.cc" target="_blank" rel="noopener" style="color:inherit">Stats.CC</a> · Built by <a href="https://x.com/JigsawR6" target="_blank" rel="noopener" style="color:inherit">Jigsaw</a></span></span><span class="row"><button class="btn ghost sm hidden" id="fpro">Activate Pro</button><button class="btn ghost sm hidden" id="fkey">API key</button><button class="btn ghost sm hidden" id="fupd" title="Updates work in the desktop app">Update ↗</button></span></footer>
+<footer><span><span class="note" style="font-size:12px">Player data from <a href="https://stats.cc" target="_blank" rel="noopener" style="color:inherit">Stats.CC</a> · Built by <a href="https://x.com/JigsawR6" target="_blank" rel="noopener" style="color:inherit">Jigsaw</a></span></span><span class="row"><button class="btn ghost sm hidden" id="fpro">Pro</button><button class="btn ghost sm hidden" id="fkey">API key</button></span></footer>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -627,6 +642,7 @@ function mhMatch(m,r,fromFull){
  box.querySelectorAll("[data-susp]").forEach(function(x){x.onclick=function(){var p=m.players[+x.dataset.susp];if(sFind(p.name,p.platform,p.profileId)){toast("Already on your suspects list");return}
   susAdd({name:p.name,platform:p.platform||"uplay",profileId:p.profileId||"",ubiId:p.ubiId||"",lastActive:Date.parse(m.endedAt||m.startedAt)||0,note:"Seen on "+m.map+", "+(isNaN(when)?"":when.toLocaleDateString())+" (match "+m.id+")"});x.textContent="✓ Suspect";MHDIRTY=1}});
  box.querySelectorAll("[data-rep]").forEach(function(x){x.onclick=function(){mhReport(m,m.players[+x.dataset.rep],myT)}});
+ box.querySelectorAll("[data-rgrep]").forEach(function(x){x.onclick=function(){rgLobby(m,m.players[+x.dataset.rgrep])}});
 }
 var PLN={uplay:"PC",psn:"PlayStation",xbl:"Xbox"};
 function mhTrackerLink(p){return p.profileId&&!p.hidden&&p.name?"https://stats.cc/siege/"+encodeURIComponent(p.name)+"/"+p.profileId:""}
@@ -674,7 +690,7 @@ function clipHtml(p){
   '<span class="cgrp"><span class="cl">End</span><input class="ct" type="text" id="'+p+'e" value="0:30.0" aria-label="End"><button class="btn ghost sm" id="'+p+'se">Set here</button></span><span class="note" id="'+p+'len"></span></div>'+
   '<div class="crow"><span class="cgrp"><span class="cl">Name</span><input class="ct" type="text" id="'+p+'fname" style="width:260px" placeholder="Clip file name" aria-label="Clip file name"></span></div>'+
   '<div class="note" id="'+p+'size" style="margin-top:10px"></div>'+
-  '<div class="crow"><select id="'+p+'mode" style="width:auto;min-width:190px" title="Fast cut keeps the original quality but may start a moment early. Exact cut re-encodes the video, so it is slower."><option value="fast">Fast cut (keeps quality)</option><option value="exact">Exact cut (slower)</option><option value="fit">Fit under 20 MB (re-encodes)</option></select><label class="cmute"><input type="checkbox" id="'+p+'mute"> Remove audio</label><button class="btn cgo" id="'+p+'go">Cut and save</button></div>'+
+  '<div class="crow"><select id="'+p+'mode" style="width:auto;min-width:190px" title="Fast cut keeps the original quality but may start a moment early. Exact cut re-encodes the video, so it is slower."><option value="fast">Fast cut (keeps quality)</option><option value="exact">Exact cut (slower)</option><option value="fit">Fit under '+(p==="rc"?100:20)+' MB (re-encodes)</option></select><label class="cmute"><input type="checkbox" id="'+p+'mute"> Remove audio</label><button class="btn cgo" id="'+p+'go">Cut and save</button></div>'+
   '<div class="note cres" id="'+p+'res"></div>'+
   '<div class="note hidden" id="'+p+'keys" style="margin-top:6px">Shortcuts: I start · O end · ←/→ 1 s (Shift 5 s) · , . one frame · Space play</div>'+
   '<div class="crow hidden" id="'+p+'acts" style="margin-top:6px"><button class="btn ghost sm" id="'+p+'show">Show in folder</button><button class="btn ghost sm" id="'+p+'yt">Upload to YouTube</button><button class="btn ghost sm" id="'+p+'st">Upload to Streamable</button></div></details>'}
@@ -686,7 +702,7 @@ function clipInit(p,saved,cb,who){
  var q=function(s){return $(p+s)},vid=q("vid"),info=saved||null,busy=false,srcSize=0,hasVid=false;
  var showInfo=function(){var has=info&&info.file;q("res").textContent=has?"Saved: "+info.file+" ("+clipFmt(info.start)+" – "+clipFmt(info.end)+")":"";q("acts").classList.toggle("hidden",!has);q("drop").classList.toggle("hidden",!(has||hasVid))};
  var len=function(){var a=clipParse(q("s").value),b=clipParse(q("e").value),ok=a>=0&&b>a;q("len").textContent=ok?"Length "+(b-a).toFixed(1)+" s":"Times look wrong";
-  var sz="Discord’s limit is 20 MB, or 1 GB with Nitro.";if(ok&&q("mode").value==="fit"){var vk=Math.floor(20*1048576*8*0.93/(b-a)/1000-(q("mute").checked?0:128));sz=vk<150?"Too long to fit in 20 MB. Shorten the clip.":"Will be re-encoded to fit Discord’s 20 MB limit"+(vk<1000?" (low quality at this length)":"");q("size").textContent=sz;return ok?[a,b]:null}if(ok&&srcSize&&isFinite(vid.duration)&&vid.duration>0){var mb=srcSize*Math.min(1,(b-a)/vid.duration)/1048576;sz="About "+(mb<10?mb.toFixed(1):Math.round(mb))+" MB · "+(mb>1024?"over even the 1 GB Nitro limit":mb>20?"over Discord’s 20 MB limit (1 GB with Nitro)":"fits Discord’s 20 MB limit (1 GB with Nitro)")+(q("mode").value==="exact"?" · exact cuts can differ":"")}
+  var rgc=p==="rc",fitMb=rgc?100:20,sz=rgc?"reputation.gg accepts clips up to 100 MB each.":"Discord’s limit is 20 MB, or 1 GB with Nitro.";if(ok&&q("mode").value==="fit"){var vk=Math.floor(fitMb*1048576*8*0.93/(b-a)/1000-(q("mute").checked?0:128));sz=vk<150?"Too long to fit in "+fitMb+" MB. Shorten the clip.":(rgc?"Will be re-encoded to fit under 100 MB":"Will be re-encoded to fit Discord’s 20 MB limit")+(vk<1000?" (low quality at this length)":"");q("size").textContent=sz;return ok?[a,b]:null}if(ok&&srcSize&&isFinite(vid.duration)&&vid.duration>0){var mb=srcSize*Math.min(1,(b-a)/vid.duration)/1048576;sz="About "+(mb<10?mb.toFixed(1):Math.round(mb))+" MB · "+(rgc?(mb>100?"over reputation.gg’s 100 MB limit":"within reputation.gg’s 100 MB limit"):(mb>1024?"over even the 1 GB Nitro limit":mb>20?"over Discord’s 20 MB limit (1 GB with Nitro)":"fits Discord’s 20 MB limit (1 GB with Nitro)"))+(q("mode").value==="exact"?" · exact cuts can differ":"")}
   q("size").textContent=sz;return ok?[a,b]:null};
  q("box").open=!!(info&&info.file);showInfo();len();
  var defName=function(vn){return who?who+" report evidence "+clipNext(who):vn.replace(/\.[^.]+$/,"")+"-clip"};
@@ -700,7 +716,7 @@ function clipInit(p,saved,cb,who){
  q("s").oninput=q("e").oninput=len;q("mode").onchange=len;q("mute").onchange=len;
  q("go").onclick=function(){if(busy)return;if(!hasVid){toast("Choose a video first");return}var t=len();if(!t){toast("Check the start and end times");return}
   busy=true;q("go").disabled=true;q("res").textContent=q("mode").value==="fast"?"Cutting…":"Encoding… this can take a minute or two. Keep Tracked open until it says Clip saved.";
-  window.jtApp.clip.cut({start:t[0],end:t[1],exact:q("mode").value==="exact",fit:q("mode").value==="fit"?20:0,mute:q("mute").checked,name:q("fname").value}).then(function(r){busy=false;q("go").disabled=false;
+  window.jtApp.clip.cut({start:t[0],end:t[1],exact:q("mode").value==="exact",fit:q("mode").value==="fit"?(p==="rc"?100:20):0,mute:q("mute").checked,name:q("fname").value}).then(function(r){busy=false;q("go").disabled=false;
    if(!r){showInfo();return}
    info={file:r.file,path:r.path||"",start:t[0],end:t[1]};cb(info);if(who){clipBump(who);q("fname").value=defName("")}showInfo();if(r.size){q("res").textContent+=" · "+(r.size/1048576).toFixed(1)+" MB"}toast("Clip saved")},function(e){busy=false;q("go").disabled=false;q("res").textContent=updErr(e)})};
  q("show").onclick=function(){window.jtApp.clip.reveal(info&&info.path||"").then(function(ok){if(!ok)toast("Can’t find the clip. It may have been moved.")},function(e){toast(updErr(e))})};
@@ -708,7 +724,7 @@ function clipInit(p,saved,cb,who){
  q("st").onclick=function(){window.open("https://streamable.com/","_blank")};
  q("drop").onclick=function(){info=null;cb(null);hasVid=false;srcSize=0;vid.pause();vid.removeAttribute("src");vid.load();vid.classList.add("hidden");q("keys").classList.add("hidden");q("warn").classList.add("hidden");q("name").textContent="";q("fname").value="";q("s").value="0:00.0";q("e").value="0:30.0";len();showInfo()}}
 var PRO=false,PROST={};
-function mhRepBtn(i){return PRO?'<button class="btn ghost sm" data-rep="'+i+'">Make a report</button>':""}
+function mhRepBtn(i){return '<button class="btn ghost sm" data-rgrep="'+i+'">Report</button>'+(PRO?'<button class="btn ghost sm" data-rep="'+i+'">Manual</button>':"")}
 function mhReportText(m,p,ev,note,clip,tags){
  return ["Your Ubisoft Name: "+(ME&&ME.name?ME.name:""),
   "In-Game Offender Name: "+(p.name||""),
@@ -771,31 +787,23 @@ accDraw();
 function themeLabel(){var t=document.documentElement.getAttribute("data-theme");$("theme").textContent=t==="dark"?"☀":"☾"}
 $("theme").onclick=function(){var t=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";document.documentElement.setAttribute("data-theme",t);try{localStorage.setItem("r6t-theme",t)}catch(e){}themeLabel()};
 
-function doUpdate(){
- if(!window.jtApp){toast("Updates work in the desktop app");return}
- window.jtApp.update().then(function(r){if(r&&r.canceled)return;toast("Update installed. Reloading…")},function(e){toast("Update failed: "+updErr(e))})}
-function updInit(){
- if(!window.jtApp)return;
- $("fupd").classList.remove("hidden");$("fupd").onclick=doUpdate}
 function proApply(st){
  st=st||{};var was=PRO;PRO=!!st.active;PROST=st;
- var t=$("protag"),b=$("fpro");$("navsus").textContent=PRO?"Reports":"Suspects";$("sush").textContent=PRO?"REPORTS":"SUSPECTS";$("susp").textContent=PRO?"Your own personal suspect list and report builder.":"Your own personal suspect list.";
+ var t=$("protag"),b=$("fpro");$("navsus").textContent="Reports";$("sush").textContent="REPORTS";$("susp").textContent="Your own personal suspect list and report builder.";
  if(st.edition==="dev"){t.textContent="DEV";t.classList.remove("hidden");b.classList.add("hidden")}
  else{t.textContent="PRO";t.classList.toggle("hidden",!PRO);
-  b.classList.remove("hidden");b.textContent=PRO?"Pro · "+st.daysLeft+(st.daysLeft===1?" day":" days")+" left":st.used?"Pro trial ended":"Activate Pro"}
+  b.classList.remove("hidden");b.textContent=PRO?"Pro · "+st.daysLeft+(st.daysLeft===1?" day":" days")+" left":st.used?"Pro trial ended":"Pro"}
  if(was!==PRO){if(PCR)pcDraw();var sp=$("sus");if(sp&&!sp.classList.contains("hidden"))susDraw()}}
 function proOpen(){
  var st=PROST||{};
- $("pros").textContent=PRO?"Pro is on for "+(st.daysLeft||0)+(st.daysLeft===1?" more day":" more days")+". It unlocks the report builder.":st.used?"The Pro trial on this PC has ended.":"Pro unlocks the report builder. Enter your activation code.";
- $("proform").classList.toggle("hidden",PRO||!!st.used);
- $("prokey").classList.remove("hidden");if(!PRO&&!st.used)$("proin").focus()}
+ $("pros").textContent=PRO?"Pro is on for "+(st.daysLeft||0)+(st.daysLeft===1?" more day":" more days")+". This is a testing trial.":st.used?"The Pro trial on this PC has ended.":"Try Pro for 3 days? Pro is built for actual pros: the Manual report form, which follows the Pro report form. This trial is for testing and can only be started once on this PC.";
+ var offer=!PRO&&!st.used;$("proform").classList.toggle("hidden",!offer);$("proclose").textContent=offer?"Not now":"Close";
+ $("prokey").classList.remove("hidden")}
 function proClose(){$("prokey").classList.add("hidden")}
 function proInit(){
  if(!window.jtApp||!window.jtApp.pro)return;
  $("fpro").onclick=proOpen;$("proclose").onclick=proClose;
- $("prosave").onclick=function(){var c=$("proin").value.trim();if(!c){toast("Enter the activation code first");return}
-  window.jtApp.pro.activate(c).then(function(st){$("proin").value="";proApply(st);toast("Pro is on");proClose()},function(e){$("pros").textContent=updErr(e)})};
- $("proin").onkeydown=function(e){if(e.key==="Enter")$("prosave").click()};
+ $("prosave").onclick=function(){window.jtApp.pro.activate().then(function(st){proApply(st);toast("Pro trial started");proClose()},function(e){$("pros").textContent=updErr(e)})};
  window.jtApp.pro.status().then(proApply,function(){})}
 function keyInit(){
  if(!window.jtApp||!window.jtApp.tracker)return;
@@ -870,7 +878,7 @@ function susSync(r){var x=sFind(r.name,r.platform,r.statsId);if(!x)return;var ch
  if(r.banned&&r.banned.isBanned&&x.status!=="Banned"){x.status="Banned";x.bannedAt=Date.now();ch=true;toast(r.name+" is now banned by Ubisoft"+(x.reportedAt?" (after your report on "+susRepDay(x.reportedAt)+")":""))}
  if(ch){save();var s=$("sus");if(s&&!s.classList.contains("hidden"))susDraw()}}
 function susText(){return state.suspects.map(function(x){return x.name+" ("+({uplay:"PC",psn:"PlayStation",xbl:"Xbox"}[x.platform]||"")+") · "+x.status+(x.reason?" · "+x.reason:"")+(x.profileId?" · profile "+x.profileId:"")}).join("\n")}
-function susRepBtn(id){return PRO?'<button class="btn ghost sm" data-srep="'+id+'">Report</button>':'<span></span>'}
+function susRepBtn(id){return '<span class="rbtns">'+('<button class="btn ghost sm" data-srg="'+id+'">Report</button>'+(PRO?'<button class="btn ghost sm" data-srep="'+id+'">Manual</button>':""))+'</span>'}
 function susReport(x){
  var mm=/match ([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})/i.exec(x.note||""),mid=x.matchId||(mm?mm[1]:""),link=x.profileId&&x.name?"https://stats.cc/siege/"+encodeURIComponent(x.name)+"/"+x.profileId:"";
  var box=mhOv('<div class="mhtop"><h3 style="margin:0">Report · '+esc(x.name)+'</h3><button class="btn ghost sm" id="mhx">Close</button></div>'+
@@ -890,6 +898,51 @@ function susReport(x){
  
  $("srcopy").onclick=function(){pcCopyText(t.textContent,function(ok){toast(ok===false?"Couldn’t copy":"Report copied");if(ok!==false)susMarkReported(x)})}}
 
+var RG_URL="https://reputation.gg/reports/new",RG_ID=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+function rgText(c,note,tags){
+ return [(c.map||c.whenTxt)?"Match: "+[c.map,c.whenTxt].filter(Boolean).join(", "):"",susLine(tags),note].filter(Boolean).join("\n")}
+function rgRender(el,c){
+ var st=c.get()||{},tags=st.tags||[],clip=st.clip||null,old=!!c.when&&Date.now()-c.when>90*864e5;
+ el.innerHTML=(c.reportedAt?'<div class="note" style="margin-bottom:8px;color:#ff9f0a">You already reported this player on '+susRepDay(c.reportedAt)+'.</div>':"")+
+  '<label class="note" for="rgmid">Match ID</label><input id="rgmid" type="text" style="width:100%;margin:6px 0 4px" value="'+esc(st.mid||c.mid||"")+'" placeholder="Paste a match ID (open a match from their profile to get one)"><div class="note" id="rgmidn" style="margin-bottom:10px"></div>'+
+  tagsHtml("rg")+'<label class="note" for="rgnote">Description: what the player did and when it happens in your clips (English only, kept on this PC)</label><textarea id="rgnote" rows="5" style="width:100%;margin:6px 0 4px;resize:vertical"></textarea><div class="note" id="rgcnt" style="margin-bottom:10px"></div>'+
+  clipHtml("rc")+
+  '<pre id="rgtxt" class="mhpre"></pre><div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" id="rgcopy">Copy description</button><button class="btn ghost" id="rgcid">Copy match ID</button><button class="btn ghost" id="rgopen">Open the reputation.gg report form ↗</button></div>'+
+  '<div class="note" style="margin-top:8px">Copy the description and match ID, open the form, then paste them in and attach your clips. You need to be signed in on reputation.gg. Tracked never sends anything for you.</div>';
+ var a=$("rgmid"),n=$("rgnote"),mn=$("rgmidn");n.value=st.note||"";
+ var upd=function(){var v=a.value.trim(),t=rgText(c,n.value.trim(),tags),k=n.value.trim().length,ok=RG_ID.test(v);
+  $("rgtxt").textContent=t;
+  $("rgcnt").textContent=k+"/20 characters of your own description minimum"+(k<20?"":" ✓");
+  mn.style.color=v&&!ok?"#ff5648":(ok&&old?"#ff9f0a":"");
+  mn.textContent=!v?"36 characters in five groups, separated by dashes. It is shown on the scoreboard.":!ok?"That does not look like a match ID. It is 36 characters in five groups, separated by dashes.":old?"This match is more than 90 days old. reputation.gg cannot ban from matches older than 90 days.":"Looks like a match ID. reputation.gg only accepts matches from the last 90 days.";
+  c.set({mid:v,note:n.value,tags:tags,clip:clip})};
+ a.oninput=n.oninput=upd;
+ tagsInit("rg",tags,function(t){tags=t;upd()});
+ clipInit("rc",clip,function(cc){clip=cc;upd()},c.name);
+ upd();
+ $("rgcopy").onclick=function(){if(n.value.trim().length<20){toast("Write at least 20 characters of your own description first");n.focus();return}
+  pcCopyText($("rgtxt").textContent,function(ok){toast(ok===false?"Couldn’t copy":"Description copied");if(ok!==false&&c.done)c.done()})};
+ $("rgcid").onclick=function(){var v=a.value.trim();if(!RG_ID.test(v)){toast("That is not a valid match ID");a.focus();return}
+  pcCopyText(v,function(ok){toast(ok===false?"Couldn’t copy":"Match ID copied")})};
+ $("rgopen").onclick=function(){window.open(RG_URL,"_blank")};
+ return n}
+function rgLobby(m,p){
+ var el=$("mhrep"),sx=sFind(p.name,p.platform,p.profileId),k="r6t-rgnote:"+m.id+":"+(p.profileId||p.name),ms=Date.parse(m.endedAt||m.startedAt)||0;
+ el.innerHTML=pcCard("Report on reputation.gg · "+p.name,"",'<div id="rgbox"></div>'+(p.hidden?'<div class="note" style="margin-top:8px">This player’s name is hidden in the match. The match ID identifies them.</div>':""));
+ var n=rgRender($("rgbox"),{name:p.name,plat:p.platform||"uplay",mid:m.id,map:m.map,when:ms,whenTxt:ms?new Date(ms).toLocaleString(undefined,{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"}):"",reportedAt:sx&&sx.reportedAt,
+  get:function(){var o=null;try{o=JSON.parse(localStorage.getItem(k)||"null")}catch(e){}var x=sFind(p.name,p.platform,p.profileId);if(!o&&x&&x.rgNote)o={note:x.rgNote,tags:x.rgTags||[],clip:x.rgClip||null};return o},
+  set:function(o){try{localStorage.setItem(k,JSON.stringify(o))}catch(e){}var x=sFind(p.name,p.platform,p.profileId);if(x){x.rgNote=o.note;x.rgTags=o.tags;if(o.mid&&RG_ID.test(o.mid))x.matchId=o.mid;if(o.clip)x.rgClip=o.clip;else delete x.rgClip;save()}},
+  done:function(){susMarkReported(sFind(p.name,p.platform,p.profileId))}});
+ el.scrollIntoView({behavior:"smooth",block:"start"});n.focus()}
+function rgSus(x){
+ var mm=/match ([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})/i.exec(x.note||""),mid=x.matchId||(mm?mm[1]:"");
+ mhOv('<div class="mhtop"><h3 style="margin:0">Report on reputation.gg · '+esc(x.name)+'</h3><button class="btn ghost sm" id="mhx">Close</button></div><div id="rgbox"></div>');
+ $("mhx").onclick=mhClose;
+ rgRender($("rgbox"),{name:x.name,plat:x.platform||"uplay",mid:mid,reportedAt:x.reportedAt,
+  get:function(){var o=null;if(!x.rgNote&&mid){try{o=JSON.parse(localStorage.getItem("r6t-rgnote:"+mid+":"+(x.profileId||x.name))||"null")}catch(e){}}return o||{mid:x.matchId||mid,note:x.rgNote||"",tags:x.rgTags||[],clip:x.rgClip||null}},
+  set:function(o){x.rgNote=o.note;x.rgTags=o.tags;if(o.mid&&RG_ID.test(o.mid))x.matchId=o.mid;if(o.clip)x.rgClip=o.clip;else delete x.rgClip;save()},
+  done:function(){susMarkReported(x)}})}
+
 var SUSF="all";
 function susRepDay(t){return new Date(t).toLocaleDateString(undefined,{day:"numeric",month:"short"})}
 function susRepNote(x){if(!x.reportedAt)return "";var s="Reported "+susRepDay(x.reportedAt);if(x.status==="Banned"&&x.bannedAt&&x.bannedAt>=x.reportedAt){var d=Math.round((x.bannedAt-x.reportedAt)/864e5);s+=" · banned "+(d<1?"the same day":d===1?"1 day later":d+" days later")}return s}
@@ -901,18 +954,19 @@ function susDraw(){
  var el=$("suslist"),P={uplay:"PC",psn:"PlayStation",xbl:"Xbox"},all=state.suspects;
  /* The list shows two states (Not banned / Banned). Older saved statuses such as "Suspected"
     or "Reported" display as Not banned but are kept as saved until you change them. */
- var head='<div class="surow suhd'+(PRO?" rp":"")+'"><span>Name</span><span>Platform</span><span>Last active</span><span>Type</span><span>Status</span>'+(PRO?"<span>Reported</span>":"")+'<span></span><span></span></div>';
+ var head='<div class="surow suhd rp'+(PRO?" pr":"")+'"><span>Name</span><span>Platform</span><span>Last active</span><span>Type</span><span>Reported</span><span>Status</span><span></span><span></span></div>';
 all.forEach(function(x){if(x.status==="Suspicious"){x.status="Not banned";if(!x.type)x.type="Suspicious";save()}});
  var rows=susShown(all).map(function(x){var id=esc(x.id),bn=x.status==="Banned";
-  return '<div class="surow'+(PRO?" rp":"")+'" data-s="'+id+'"><a href="#" class="susname" data-sgo="'+id+'" title="Look up this player">'+esc(x.name)+'</a><span class="note">'+(P[x.platform]||"")+'</span><span class="note" title="'+(x.lastActive?esc(new Date(x.lastActive).toLocaleString()):"Opens fill this in once the player has been looked up")+'">'+(x.lastActive?esc(pcAgo(new Date(x.lastActive).toISOString())):"-")+'</span><select data-stype="'+id+'">'+SUST.map(function(t){return '<option value="'+esc(t)+'"'+((x.type===t||(t==="Other"&&x.type==="Booster"))?" selected":"")+'>'+(t||"Type…")+'</option>'}).join("")+'</select><select data-sst="'+id+'" style="color:'+(bn?"#ff5648":"inherit")+'"><option'+(bn?"":" selected")+'>Not banned</option><option'+(bn?" selected":"")+'>Banned</option></select>'+(PRO?susRepCell(x):"")+susRepBtn(id)+'<button class="btn ghost sm del wb" data-srm="'+id+'">Remove</button></div>'}).join("");
+  return '<div class="surow rp'+(PRO?" pr":"")+'" data-s="'+id+'"><a href="#" class="susname" data-sgo="'+id+'" title="Look up this player">'+esc(x.name)+'</a><span class="note">'+(P[x.platform]||"")+'</span><span class="note" title="'+(x.lastActive?esc(new Date(x.lastActive).toLocaleString()):"Opens fill this in once the player has been looked up")+'">'+(x.lastActive?esc(pcAgo(new Date(x.lastActive).toISOString())):"-")+'</span><select data-stype="'+id+'">'+SUST.map(function(t){return '<option value="'+esc(t)+'"'+((x.type===t||(t==="Other"&&x.type==="Booster"))?" selected":"")+'>'+(t||"Type…")+'</option>'}).join("")+'</select>'+susRepCell(x)+'<select data-sst="'+id+'" style="color:'+(bn?"#ff5648":"inherit")+'"><option'+(bn?"":" selected")+'>Not banned</option><option'+(bn?" selected":"")+'>Banned</option></select>'+susRepBtn(id)+'<button class="btn ghost sm del wb" data-srm="'+id+'">Remove</button></div>'}).join("");
  var add='<div class="wrow" style="margin-top:14px;width:100%;display:flex;gap:8px"><select id="susplat" style="width:auto"><option value="uplay">PC</option><option value="psn">PlayStation</option><option value="xbl">Xbox</option></select><input type="text" id="susname" placeholder="Add a name by hand" style="flex:1 1 auto;width:auto;min-width:0"><button class="btn ghost sm wb" id="susa">Add</button></div>';
- el.innerHTML=susChips(all)+(all.length?head+(rows||'<div class="empty">Nobody in this view.</div>'):'<div class="empty">No suspects yet. Open a player and press Add to suspects, or pick a player in a match lobby.</div>')+add;
+ el.innerHTML=susChips(all)+(all.length?head+(rows||'<div class="empty">Nobody in this view.</div>'):"")+add;
  var get=function(id){return state.suspects.filter(function(y){return y.id===id})[0]};
  el.querySelectorAll("[data-sgo]").forEach(function(a){a.onclick=function(e){e.preventDefault();var x=get(a.dataset.sgo);if(!x)return;navSet("tracker");$("pcname").value=x.name;$("pcplat").value=x.platform||"uplay";pcSearch();window.scrollTo(0,0)}});
  el.querySelectorAll("[data-stype]").forEach(function(b){b.onchange=function(){var x=get(b.dataset.stype);if(x){x.type=b.value;save()}}});
  el.querySelectorAll("[data-sst]").forEach(function(b){b.onchange=function(){var x=get(b.dataset.sst);if(!x)return;x.status=b.value;if(x.status==="Banned")x.bannedAt=Date.now();save();susDraw()}});
  el.querySelectorAll("[data-srp]").forEach(function(b){b.onchange=function(){var x=get(b.dataset.srp);if(!x)return;if(b.value==="Reported"){if(!x.reportedAt)x.reportedAt=Date.now()}else delete x.reportedAt;save();susDraw()}});
  el.querySelectorAll("[data-srep]").forEach(function(b){b.onclick=function(){var x=get(b.dataset.srep);if(x)susReport(x)}});
+ el.querySelectorAll("[data-srg]").forEach(function(b){b.onclick=function(){var x=get(b.dataset.srg);if(x)rgSus(x)}});
  el.querySelectorAll("[data-srm]").forEach(function(b){b.onclick=function(){vtwo(b,"Confirm remove",function(){state.suspects=state.suspects.filter(function(y){return y.id!==b.dataset.srm});save();susDraw()})}});
  var a=$("susa"),n=$("susname");a.onclick=function(){var v=n.value.trim();if(!v)return;susAdd({name:v,platform:$("susplat").value});n.value="";susDraw()};n.onkeydown=function(e){if(e.key==="Enter")a.onclick()}}
 var LBS={platform:"pc",season:"",stat:"rp",view:0,q:""},LBD=null,LBC=lbRestore(),LBERR="",LBLOAD=false,LBSEAS=[],LBCUR="";
@@ -968,7 +1022,6 @@ $("navlb").onclick=function(){navSet("leaderboards")};
 $("navsus").onclick=function(){navSet("suspects")};
 
 themeLabel();
-updInit();
 keyInit();
 proInit();
 meInit();osUi();

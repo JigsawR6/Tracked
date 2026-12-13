@@ -1,9 +1,25 @@
 # Patch notes
 
+## Update of 12 December 2026 (reports for everyone)
+
+### Added
+- **Report on reputation.gg.** The Suspects tab is now the **Reports** tab for everyone. Press **Report** on a player in a match lobby or in your list to build a report for reputation.gg:
+  - The match ID is filled in for you and checked (36 characters in five groups). It warns you if the match is more than 90 days old, because reputation.gg cannot ban from older matches.
+  - Tick what you saw, write your own description (at least 20 characters, English only) and the app builds the text. Your description is kept on your PC.
+  - **Copy description**, **Copy match ID** and **Open the reputation.gg report form** buttons. You paste them in, attach your clips and scoreboard screenshot, and submit it yourself. Tracked never sends anything for you and never contacts reputation.gg.
+  - The Reported column and Reported tag now work for everyone.
+- Pro users keep the Pro report form, now on a **Manual** button to the right of **Report**.
+- **The clip tool is now in the reputation.gg report for everyone.** Trim a video and use Fit mode to get it under **100 MB** (the site's per-file limit). The Manual form keeps its own clip tool with the 20 MB Fit mode.
+
+### Changed
+- **Pro trial.** There is no activation code any more. Press **Pro** in the footer and it offers a **3-day trial** (for testing), once per install. The footer shows the days left.
+- **API key window.** Redesigned with more room: a wider box, the key field and Save key button on one row, Check calls left and Remove saved key as two equal buttons, and Save debug file as a quiet link underneath.
+- The **Update** button is no longer shown. It only installed a page from a folder on the PC. To get a new version, download the latest installer from the Releases page.
+
 ## Update of 12 December 2026 (version 0.3.0)
 
 ### Added
-- **Clip tool: Fit under 20 MB.** A new mode re-encodes the clip so it fits Discord's 20 MB limit (it tells you if the clip is too long to fit).
+- **Clip tool: Fit under 20 MB.** A new mode re-encodes the clip so it fits under 20 MB (it tells you if the clip is too long to fit).
 - **Clip tool: keyboard shortcuts.** I sets the start, O sets the end, the arrow keys step 1 s (Shift 5 s), comma and full stop step one frame, Space plays and pauses.
 - **Clip tool: drag and drop.** Drag a video onto the report to load it.
 - **Clip tool: Remove audio.** A tick box strips the sound from the clip in any mode (and gives the video the extra bits in Fit mode).

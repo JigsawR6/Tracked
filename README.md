@@ -36,6 +36,16 @@ Player data by <a href="https://stats.cc">Stats.CC</a> &middot; Not affiliated w
       <sub><b>Leaderboard</b>: ranked top 100 for the current season.</sub>
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="screenshots/report-clip-tool.png" alt="Report builder"><br>
+      <sub><b>Report builder</b>: the match ID is filled in and checked, you tick what you saw and write your own description, and the clip tool trims a video to reputation.gg's 100 MB limit.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <img src="screenshots/report-list.png" alt="Reports list"><br>
+      <sub><b>Reports</b>: your own suspect list with a type, a Reported date and a ban status for each player.</sub>
+    </td>
+  </tr>
 </table>
 
 ## Features
@@ -44,8 +54,9 @@ Player data by <a href="https://stats.cc">Stats.CC</a> &middot; Not affiliated w
 - **Match history:** full lobby view with both teams, ranks, K/D/A and party markers, filters by queue, and a daily stats line with your best win streak
 - **Banned and Flagged tags** on matches that involve a banned player or someone on your suspects list
 - **Encounters** and a **ranked leaderboard** (top 100)
-- **Favorites** and **Suspects** lists, with a note, a suspected type and a ban status
-- **Pro tools**, built for actual pros and unlocked with Activate Pro in the footer: a report builder that follows the Pro report form (with several evidence links), and a clip tool that trims a video to a size you can upload
+- **Favorites** and a **Reports** list of suspects, with a note, a suspected type and a ban status
+- **Report builder for reputation.gg:** pick a player from a match lobby or your list and it fills in the match ID, checks it, and builds the description for you to paste into reputation.gg's report form. A built-in clip tool trims your video and can fit it under reputation.gg's 100 MB limit. You attach your clips and submit it yourself
+- **Pro tools**, built for actual pros and with a 3-day trial from the Pro button in the footer (for testing): a report builder (the **Manual** button) that follows the Pro report form, with several evidence links
 
 ## Getting started
 
